@@ -1,10 +1,15 @@
 @echo off
 cd /d "%~dp0"
 set "APP_DIR=%LOCALAPPDATA%\PersonalWingman"
-set "EXE_SRC=%~dp0dist\PersonalWingman.exe"
+
+if exist "%~dp0PersonalWingman.exe" (
+  set "EXE_SRC=%~dp0PersonalWingman.exe"
+) else (
+  set "EXE_SRC=%~dp0dist\PersonalWingman.exe"
+)
 
 if not exist "%EXE_SRC%" (
-  echo PersonalWingman.exe not found in dist\. Building first...
+  echo PersonalWingman.exe not found. Building first...
   call "%~dp0build.bat"
   if not exist "%EXE_SRC%" (
     echo Install aborted because build failed.
@@ -14,6 +19,7 @@ if not exist "%EXE_SRC%" (
 )
 
 echo Installing Personal Wingman to %APP_DIR% ...
+taskkill /F /IM PersonalWingman.exe >nul 2>&1
 if not exist "%APP_DIR%" mkdir "%APP_DIR%"
 copy /Y "%EXE_SRC%" "%APP_DIR%\PersonalWingman.exe" >nul
 

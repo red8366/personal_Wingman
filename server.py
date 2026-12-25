@@ -22,18 +22,14 @@ PROVIDER_URLS = {
 
 CURATED_MODELS = {
     "nvidia": [
-        {"id": "deepseek-ai/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash (Free · Fast)"},
-        {"id": "deepseek-ai/deepseek-v4-pro", "name": "DeepSeek V4 Pro (Free · Reasoning)"},
+        {"id": "meta/llama-3.3-70b-instruct", "name": "Llama 3.3 70B Instruct (Free · Stable)"},
+        {"id": "qwen/qwen2.5-72b-instruct", "name": "Qwen 2.5 72B Instruct (Free · Stable)"},
         {"id": "deepseek-ai/deepseek-r1", "name": "DeepSeek R1 (Free · Reasoning)"},
-        {"id": "google/gemma-4-31b", "name": "Gemma 4 31B (Free · Multimodal)"},
-        {"id": "qwen/qwen3.5-397b-a17b", "name": "Qwen 3.5 397B MoE (Free)"},
-        {"id": "nvidia/nemotron-3-ultra-550b-a55b", "name": "Nemotron 3 Ultra 550B (Free)"},
-        {"id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "name": "Nemotron 3 Nano Omni 30B (Free · Vision)"},
-        {"id": "meta/llama-3.3-70b-instruct", "name": "Llama 3.3 70B Instruct (Free)"},
+        {"id": "deepseek-ai/deepseek-r1-distill-qwen-32b", "name": "DeepSeek R1 Distill Qwen 32B (Free)"},
         {"id": "meta/llama-3.2-90b-vision-instruct", "name": "Llama 3.2 90B Vision (Free · Vision)"},
-        {"id": "mistralai/mistral-large-3-675b", "name": "Mistral Large 3 675B (Free)"},
-        {"id": "z-ai/glm-5-3-flash", "name": "GLM-5.3 Flash (Free · Multimodal)"},
-        {"id": "minimax/minimax-m3.1-flash", "name": "MiniMax M3.1 Flash (Free · Coding)"},
+        {"id": "meta/llama-3.2-11b-vision-instruct", "name": "Llama 3.2 11B Vision (Free · Vision)"},
+        {"id": "google/gemma-3-27b-it", "name": "Gemma 3 27B IT (Free · Multimodal)"},
+        {"id": "nvidia/llama-3.1-nemotron-70b-instruct", "name": "Nemotron 70B Instruct (Free)"},
     ],
     "openrouter": [
         {"id": "deepseek/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash"},
@@ -42,7 +38,6 @@ CURATED_MODELS = {
         {"id": "openai/gpt-6.3-astra", "name": "GPT-6.3 Astra"},
         {"id": "google/gemini-4-neon", "name": "Gemini 4 Neon"},
         {"id": "qwen/qwen3.8-27b", "name": "Qwen 3.8 27B"},
-        {"id": "google/gemma-4-31b:free", "name": "Gemma 4 31B (Free)"},
     ],
 }
 
@@ -302,7 +297,7 @@ def call_llm(prompt: str, provider: str, api_key: str, model: str, image_base64:
         user_content = prompt
 
     payload = {
-        "model": model or "deepseek-ai/deepseek-v4.1-flash",
+        "model": model or "meta/llama-3.3-70b-instruct",
         "messages": [
             {"role": "system", "content": build_system_prompt(lang)},
             {"role": "user", "content": user_content},
@@ -412,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(400, {"error": "Empty prompt" if lang == "en" else "請輸入指令或使用語音輸入"})
                 return
             api_key = str(req_data.get("api_key", "")).strip() or load_env_key(provider)
-            model = str(req_data.get("model", "deepseek-ai/deepseek-v4.1-flash")).strip()
+            model = str(req_data.get("model", "meta/llama-3.3-70b-instruct")).strip()
             image_b64 = str(req_data.get("image_base64", "")).strip()
 
             if not api_key:
@@ -423,9 +418,32 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, result)
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")
-            self._send_json(502, {"error": f"API error ({e.code}): {err_body[:300]}"})
+            self._send_json(
+                502,
+                {
+                    "error": f"API error ({e.code}): {err_body[:300]}",
+                    "error_code": e.code,
+                    "error_detail": err_body[:500],
+                },
+            )
+        except json.JSONDecodeError as e:
+            self._send_json(
+                502,
+                {
+                    "error": f"Model returned invalid JSON: {e}",
+                    "error_code": "INVALID_JSON",
+                    "error_detail": str(e),
+                },
+            )
         except Exception as e:
-            self._send_json(500, {"error": f"Server error: {e}"})
+            self._send_json(
+                500,
+                {
+                    "error": f"Server error: {e}",
+                    "error_code": "SERVER_ERROR",
+                    "error_detail": str(e),
+                },
+            )
 
 
 def start_server(port: int = PORT) -> ThreadingHTTPServer:
