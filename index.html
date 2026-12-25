@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS Blueprint</title>
+  <title>Personal Wingman</title>
   <style>
     :root {
       --bg: #0c0e12;
@@ -88,6 +88,10 @@
       font-size: 13px;
       font-weight: 500;
       font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       will-change: transform;
       transition:
         transform 160ms var(--ease-out),
@@ -102,12 +106,24 @@
     }
 
     button:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    button.icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      color: var(--muted);
+    }
+
+    button.icon-btn:hover:not(:disabled) {
+      color: var(--text);
     }
 
     button.primary {
@@ -124,7 +140,7 @@
     button.recording {
       color: var(--danger);
       background: var(--danger-soft);
-      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.45);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.5);
     }
 
     main {
@@ -276,12 +292,13 @@
 
     #prompt {
       flex: 1;
+      height: 36px;
       background: var(--bg);
       border: 0;
       box-shadow: 0 0 0 1px var(--ring-strong);
-      border-radius: 7px;
+      border-radius: 8px;
       color: var(--text);
-      padding: 9px 12px;
+      padding: 0 12px;
       font-size: 13.5px;
       font-family: inherit;
       outline: none;
@@ -300,7 +317,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Minimal outline settings dialog with Emil-style ease-out entrance */
+    /* Minimal outline settings dialog */
     dialog {
       background: var(--bg);
       color: var(--text);
@@ -308,8 +325,10 @@
       box-shadow: var(--shadow-md);
       border-radius: 10px;
       padding: 20px;
-      width: 400px;
+      width: 440px;
       max-width: 92vw;
+      max-height: 88vh;
+      overflow-y: auto;
       opacity: 0;
       transform: translateY(6px) scale(0.97);
       transition:
@@ -360,6 +379,16 @@
       margin: 8px 0 5px;
     }
 
+    .inline-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .inline-row select {
+      flex: 1;
+    }
+
     dialog input[type="password"],
     dialog input[type="text"],
     dialog select {
@@ -398,7 +427,6 @@
       box-shadow: 0 -1px 0 var(--ring);
     }
 
-    /* Sonner-inspired minimal toast */
     #toast {
       position: fixed;
       left: 50%;
@@ -437,10 +465,15 @@
 <body>
   <header>
     <div class="brand">
-      <span>JARVIS Blueprint</span>
+      <span>Personal Wingman</span>
       <span id="mode-badge" class="badge">展示模式</span>
     </div>
-    <button id="btn-settings">設定</button>
+    <button id="btn-settings" class="icon-btn" aria-label="設定" title="設定">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
   </header>
 
   <main>
@@ -485,7 +518,13 @@
   </main>
 
   <footer>
-    <button id="btn-mic">語音輸入</button>
+    <button id="btn-mic" class="icon-btn" aria-label="語音輸入" title="語音輸入">
+      <svg id="mic-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+      </svg>
+    </button>
     <input id="prompt" type="text" placeholder="輸入指令，例如：畫一個笑臉" />
     <button id="btn-send" class="primary">傳送</button>
     <span id="status">就緒</span>
@@ -505,15 +544,29 @@
     </div>
 
     <div class="setting-group">
-      <label id="s-key-label" for="input-key">OpenRouter API Key（留空則為展示模式）</label>
-      <input id="input-key" type="password" placeholder="sk-or-v1-..." />
-      <label id="s-model-label" for="input-model">雲端模型</label>
-      <select id="input-model">
-        <option value="google/gemini-2.5-flash">Gemini 2.5 Flash</option>
-        <option value="google/gemini-2.5-pro">Gemini 2.5 Pro</option>
-        <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
-        <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+      <label id="s-provider-label" for="input-provider">API 來源</label>
+      <select id="input-provider">
+        <option value="nvidia">NVIDIA NIM（免費模型）</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="custom">自訂 OpenAI 相容端點</option>
       </select>
+
+      <div id="custom-url-wrap" style="display:none;">
+        <label id="s-url-label" for="input-custom-url">自訂 Base URL</label>
+        <input id="input-custom-url" type="text" placeholder="https://integrate.api.nvidia.com/v1" />
+      </div>
+
+      <label id="s-key-label" for="input-key">API Key（留空則為展示模式）</label>
+      <input id="input-key" type="password" placeholder="nvapi-... 或 sk-or-v1-..." />
+
+      <label id="s-model-label" for="input-model">選擇模型</label>
+      <div class="inline-row">
+        <select id="input-model"></select>
+        <button id="btn-fetch-models" type="button" style="white-space:nowrap;">抓取清單</button>
+      </div>
+
+      <label id="s-custom-model-label" for="input-custom-model">自訂模型 ID（可選，填寫時優先使用）</label>
+      <input id="input-custom-model" type="text" placeholder="例如：deepseek-ai/deepseek-v4.1-flash" />
     </div>
 
     <div class="setting-group">
@@ -540,10 +593,12 @@
   <canvas id="capture-canvas" style="display:none;"></canvas>
 
   <script>
+    const MIC_ICON = `<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line>`;
+    const STOP_ICON = `<rect x="6" y="6" width="12" height="12" rx="2"></rect>`;
+
     const I18N = {
       "zh-TW": {
         demo: "展示模式",
-        live: "雲端連線",
         settings: "設定",
         standby: "待命中",
         download: "下載 SVG",
@@ -560,9 +615,8 @@
         waiting: "等待指令",
         specs: "規格參數",
         steps: "操作步驟",
-        mic: "語音輸入",
-        micStop: "停止錄音",
-        micUnsupported: "不支援語音",
+        micTitle: "語音輸入",
+        micStopTitle: "停止錄音",
         placeholder: "輸入指令，例如：畫一個笑臉",
         send: "傳送",
         sending: "傳送中...",
@@ -575,24 +629,28 @@
         listening: "聆聽中...",
         noSpeech: "未偵測到聲音",
         saved: "設定已儲存",
+        fetching: "抓取中...",
+        fetchBtn: "抓取清單",
+        fetchedCount: "已載入即時模型數：",
         sTitle: "設定",
         sLang: "介面與 AI 語言",
-        sKey: "OpenRouter API Key（留空則為展示模式）",
-        sModel: "雲端模型",
+        sProvider: "API 來源",
+        sUrl: "自訂 Base URL",
+        sKey: "API Key（留空則為展示模式）",
+        sModel: "選擇模型",
+        sCustomModel: "自訂模型 ID（可選，填寫時優先使用）",
         sMic: "麥克風裝置",
         sMicDefault: "系統預設麥克風",
         sTts: "語音播報回覆",
         sCam: "開啟桌面攝影機",
         cancel: "取消",
         save: "儲存",
-        errOffline: "無法連線至本機後端（localhost:8765），請確認黑色終端視窗已開啟並重新整理。",
-        errFile: "直接開啟 HTML 檔案無法使用麥克風，請改用瀏覽器開啟 http://localhost:8765",
-        errMicNet: "瀏覽器語音辨識無法連線至語音伺服器（Edge/Brave 常見）。建議改用 Chrome 或打字輸入。",
-        errMicPerm: "麥克風權限被拒或找不到裝置：",
+        errOffline: "無法連線至本機後端，請重新啟動應用程式。",
+        errMicNet: "語音辨識無法連線至語音伺服器，請改用打字輸入。",
+        errMicPerm: "麥克風無法啟用：",
       },
       "en": {
         demo: "Demo Mode",
-        live: "Cloud Live",
         settings: "Settings",
         standby: "Standby",
         download: "Download SVG",
@@ -609,9 +667,8 @@
         waiting: "Waiting for command",
         specs: "Specifications",
         steps: "Steps",
-        mic: "Voice",
-        micStop: "Stop",
-        micUnsupported: "No Voice API",
+        micTitle: "Voice Input",
+        micStopTitle: "Stop Recording",
         placeholder: "Type a command, e.g. Draw a smiley face",
         send: "Send",
         sending: "Sending...",
@@ -624,27 +681,49 @@
         listening: "Listening...",
         noSpeech: "No speech detected",
         saved: "Settings saved",
+        fetching: "Loading...",
+        fetchBtn: "Fetch Live",
+        fetchedCount: "Live models loaded: ",
         sTitle: "Settings",
         sLang: "Interface & AI Language",
-        sKey: "OpenRouter API Key (blank = Demo Mode)",
-        sModel: "Cloud Model",
+        sProvider: "API Provider",
+        sUrl: "Custom Base URL",
+        sKey: "API Key (blank = Demo Mode)",
+        sModel: "Model",
+        sCustomModel: "Custom Model ID (optional, overrides dropdown)",
         sMic: "Microphone Device",
         sMicDefault: "System Default Microphone",
         sTts: "Voice Readout (TTS)",
         sCam: "Enable Desk Camera",
         cancel: "Cancel",
         save: "Save",
-        errOffline: "Cannot reach local server (localhost:8765). Keep start.bat open and refresh.",
-        errFile: "Microphone is blocked on file:// URLs. Open http://localhost:8765 instead.",
-        errMicNet: "Browser speech service network error (common on Edge/Brave). Try Chrome or type input.",
-        errMicPerm: "Microphone permission denied or unavailable: ",
+        errOffline: "Cannot reach local backend. Restart the app.",
+        errMicNet: "Speech service network error. Use text input instead.",
+        errMicPerm: "Microphone unavailable: ",
       },
     };
 
     const API_BASE = location.protocol === "file:" ? "http://localhost:8765" : "";
+    let curatedModels = {
+      nvidia: [
+        { id: "deepseek-ai/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash (Free · Fast)" },
+        { id: "deepseek-ai/deepseek-v4-pro", name: "DeepSeek V4 Pro (Free · Reasoning)" },
+        { id: "deepseek-ai/deepseek-r1", name: "DeepSeek R1 (Free)" },
+        { id: "google/gemma-4-31b", name: "Gemma 4 31B (Free · Multimodal)" },
+        { id: "qwen/qwen3.5-397b-a17b", name: "Qwen 3.5 397B MoE (Free)" },
+        { id: "meta/llama-3.3-70b-instruct", name: "Llama 3.3 70B Instruct (Free)" },
+      ],
+      openrouter: [
+        { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" },
+        { id: "anthropic/claude-sonnet-5.5", name: "Claude Sonnet 5.5" },
+        { id: "openai/gpt-6.3-astra", name: "GPT-6.3 Astra" },
+        { id: "google/gemini-4-neon", name: "Gemini 4 Neon" },
+      ],
+    };
+
     let camStream = null;
     let currentSvg = "";
-    let hasEnvKey = false;
+    let envKeys = { nvidia: false, openrouter: false };
     let isSending = false;
     let micActive = false;
     let rec = null;
@@ -661,17 +740,47 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function getLang() { return localStorage.getItem("jarvis_lang") || "zh-TW"; }
-    function getApiKey() { return localStorage.getItem("jarvis_api_key") || ""; }
-    function getModel() { return localStorage.getItem("jarvis_model") || "google/gemini-2.5-flash"; }
-    function getTts() { return localStorage.getItem("jarvis_tts") !== "false"; }
-    function getMicId() { return localStorage.getItem("jarvis_mic_id") || "default"; }
+    function getLang() { return localStorage.getItem("pw_lang") || "zh-TW"; }
+    function getProvider() { return localStorage.getItem("pw_provider") || "nvidia"; }
+    function getCustomUrl() { return localStorage.getItem("pw_custom_url") || ""; }
+    function getApiKey() { return localStorage.getItem("pw_api_key") || localStorage.getItem("jarvis_api_key") || ""; }
+    function getModel() { return localStorage.getItem("pw_model") || "deepseek-ai/deepseek-v4.1-flash"; }
+    function getCustomModel() { return localStorage.getItem("pw_custom_model") || ""; }
+    function getActiveModel() { return getCustomModel() || getModel(); }
+    function getTts() { return localStorage.getItem("pw_tts") !== "false"; }
+    function getMicId() { return localStorage.getItem("pw_mic_id") || "default"; }
     function t(key) { return (I18N[getLang()] || I18N["zh-TW"])[key] || key; }
+
+    function populateModelSelect(provider, modelsOverride = null) {
+      const sel = $("input-model");
+      const list = modelsOverride || curatedModels[provider] || curatedModels.nvidia;
+      sel.innerHTML = "";
+      list.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name || m.id;
+        sel.appendChild(opt);
+      });
+      const current = getModel();
+      if ([...sel.options].some((o) => o.value === current)) {
+        sel.value = current;
+      }
+    }
+
+    function setMicVisual(active) {
+      micActive = active;
+      $("btn-mic").classList.toggle("recording", active);
+      $("mic-svg").innerHTML = active ? STOP_ICON : MIC_ICON;
+      const label = active ? t("micStopTitle") : t("micTitle");
+      $("btn-mic").setAttribute("aria-label", label);
+      $("btn-mic").title = label;
+    }
 
     function applyLanguage() {
       const lang = getLang();
       document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
-      $("btn-settings").textContent = t("settings");
+      $("btn-settings").setAttribute("aria-label", t("settings"));
+      $("btn-settings").title = t("settings");
       $("btn-download").textContent = t("download");
       const empty = $("empty-hint");
       if (empty) empty.textContent = t("empty");
@@ -683,13 +792,17 @@
       $("h-reply").textContent = t("reply");
       $("h-specs").textContent = t("specs");
       $("h-steps").textContent = t("steps");
-      $("btn-mic").textContent = micActive ? t("micStop") : (rec ? t("mic") : t("micUnsupported"));
+      setMicVisual(micActive);
       $("prompt").placeholder = t("placeholder");
       $("btn-send").textContent = isSending ? t("sending") : t("send");
       $("s-title").textContent = t("sTitle");
       $("s-lang-label").textContent = t("sLang");
+      $("s-provider-label").textContent = t("sProvider");
+      $("s-url-label").textContent = t("sUrl");
       $("s-key-label").textContent = t("sKey");
       $("s-model-label").textContent = t("sModel");
+      $("btn-fetch-models").textContent = t("fetchBtn");
+      $("s-custom-model-label").textContent = t("sCustomModel");
       $("s-mic-label").textContent = t("sMic");
       $("s-tts-label").textContent = t("sTts");
       $("s-cam-label").textContent = t("sCam");
@@ -701,9 +814,16 @@
     }
 
     function refreshBadge() {
-      const active = Boolean(getApiKey() || hasEnvKey);
+      const prov = getProvider();
+      const active = Boolean(getApiKey() || envKeys[prov]);
       const badge = $("mode-badge");
-      badge.textContent = active ? `${t("live")} (${getModel().split("/").pop()})` : t("demo");
+      if (active) {
+        const shortModel = getActiveModel().split("/").pop();
+        const tag = prov === "nvidia" ? "NIM" : prov === "openrouter" ? "OR" : "API";
+        badge.textContent = `${tag} · ${shortModel}`;
+      } else {
+        badge.textContent = t("demo");
+      }
       badge.classList.toggle("live", active);
     }
 
@@ -711,7 +831,9 @@
       try {
         const res = await fetch(`${API_BASE}/api/health`);
         const d = await res.json();
-        hasEnvKey = Boolean(d.has_env_key);
+        envKeys.nvidia = Boolean(d.has_nvidia_env);
+        envKeys.openrouter = Boolean(d.has_openrouter_env);
+        if (d.curated_models) curatedModels = d.curated_models;
         refreshBadge();
         $("status").textContent = t("connected");
       } catch {
@@ -756,10 +878,47 @@
       }
     }
 
+    $("input-provider").onchange = () => {
+      const prov = $("input-provider").value;
+      $("custom-url-wrap").style.display = prov === "custom" ? "block" : "none";
+      populateModelSelect(prov);
+    };
+
+    $("btn-fetch-models").onclick = async () => {
+      const btn = $("btn-fetch-models");
+      btn.disabled = true;
+      btn.textContent = t("fetching");
+      try {
+        const res = await fetch(`${API_BASE}/api/models`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: $("input-provider").value,
+            api_key: $("input-key").value.trim(),
+            custom_url: $("input-custom-url").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "Failed");
+        populateModelSelect($("input-provider").value, data.models);
+        showToast(`${t("fetchedCount")}${data.models.length}`);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("fetchBtn");
+      }
+    };
+
     $("btn-settings").onclick = async () => {
+      const prov = getProvider();
       $("input-lang").value = getLang();
+      $("input-provider").value = prov;
+      $("custom-url-wrap").style.display = prov === "custom" ? "block" : "none";
+      $("input-custom-url").value = getCustomUrl();
       $("input-key").value = getApiKey();
-      $("input-model").value = getModel();
+      populateModelSelect(prov);
+      $("input-custom-model").value = getCustomModel();
       $("input-tts").checked = getTts();
       $("input-cam").checked = Boolean(camStream);
       await populateMics();
@@ -769,11 +928,14 @@
     $("btn-cancel-settings").onclick = () => $("settings-dialog").close();
 
     $("btn-save-settings").onclick = async () => {
-      localStorage.setItem("jarvis_lang", $("input-lang").value);
-      localStorage.setItem("jarvis_api_key", $("input-key").value.trim());
-      localStorage.setItem("jarvis_model", $("input-model").value);
-      localStorage.setItem("jarvis_mic_id", $("input-mic").value);
-      localStorage.setItem("jarvis_tts", String($("input-tts").checked));
+      localStorage.setItem("pw_lang", $("input-lang").value);
+      localStorage.setItem("pw_provider", $("input-provider").value);
+      localStorage.setItem("pw_custom_url", $("input-custom-url").value.trim());
+      localStorage.setItem("pw_api_key", $("input-key").value.trim());
+      localStorage.setItem("pw_model", $("input-model").value);
+      localStorage.setItem("pw_custom_model", $("input-custom-model").value.trim());
+      localStorage.setItem("pw_mic_id", $("input-mic").value);
+      localStorage.setItem("pw_tts", String($("input-tts").checked));
       if (!$("input-tts").checked && "speechSynthesis" in window) speechSynthesis.cancel();
       await setCamera($("input-cam").checked);
       applyLanguage();
@@ -814,8 +976,10 @@
           body: JSON.stringify({
             prompt,
             lang: getLang(),
+            provider: getProvider(),
+            custom_url: getCustomUrl(),
             api_key: getApiKey(),
-            model: getModel(),
+            model: getActiveModel(),
             image_base64: captureFrame(),
           }),
         });
@@ -863,7 +1027,7 @@
       const blob = new Blob([currentSvg], { type: "image/svg+xml" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "jarvis-blueprint.svg";
+      a.download = "wingman-blueprint.svg";
       a.click();
     };
 
@@ -875,10 +1039,8 @@
       let finalTranscript = "";
 
       rec.onstart = () => {
-        micActive = true;
+        setMicVisual(true);
         finalTranscript = "";
-        $("btn-mic").classList.add("recording");
-        $("btn-mic").textContent = t("micStop");
         $("status").textContent = t("listening");
       };
       rec.onresult = (e) => {
@@ -892,17 +1054,13 @@
         $("prompt").value = finalTranscript || interim;
       };
       rec.onend = () => {
-        micActive = false;
-        $("btn-mic").classList.remove("recording");
-        $("btn-mic").textContent = t("mic");
+        setMicVisual(false);
         const text = (finalTranscript || $("prompt").value).trim();
         if (text) ask(text);
         else $("status").textContent = t("noSpeech");
       };
       rec.onerror = (e) => {
-        micActive = false;
-        $("btn-mic").classList.remove("recording");
-        $("btn-mic").textContent = t("mic");
+        setMicVisual(false);
         if (e.error === "aborted") return;
         const msg = e.error === "network" ? t("errMicNet") : `${t("errMicPerm")}${e.error}`;
         $("speech-text").innerHTML = `<span style="color:var(--danger)">${msg}</span>`;
@@ -911,17 +1069,11 @@
       };
 
       $("btn-mic").onclick = async () => {
-        if (location.protocol === "file:") {
-          showToast(t("errFile"), true);
-          return;
-        }
         if (micActive) {
           try { rec.stop(); } catch {}
           return;
         }
-        micActive = true;
-        $("btn-mic").classList.add("recording");
-        $("btn-mic").textContent = t("micStop");
+        setMicVisual(true);
         try {
           const micId = getMicId();
           const audioConstraint = micId && micId !== "default" ? { deviceId: { exact: micId } } : true;
@@ -930,9 +1082,7 @@
           rec.lang = getLang() === "en" ? "en-US" : "zh-TW";
           rec.start();
         } catch (err) {
-          micActive = false;
-          $("btn-mic").classList.remove("recording");
-          $("btn-mic").textContent = t("mic");
+          setMicVisual(false);
           if (String(err.message || "").includes("already started")) {
             try { rec.stop(); } catch {}
             return;

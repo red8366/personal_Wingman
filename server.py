@@ -1,14 +1,50 @@
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+    BASE_DIR = Path(sys._MEIPASS)
+else:
+    BASE_DIR = Path(__file__).resolve().parent
+
 HOST = "127.0.0.1"
 PORT = 8765
+
+PROVIDER_URLS = {
+    "nvidia": "https://integrate.api.nvidia.com/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
+}
+
+CURATED_MODELS = {
+    "nvidia": [
+        {"id": "deepseek-ai/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash (Free · Fast)"},
+        {"id": "deepseek-ai/deepseek-v4-pro", "name": "DeepSeek V4 Pro (Free · Reasoning)"},
+        {"id": "deepseek-ai/deepseek-r1", "name": "DeepSeek R1 (Free · Reasoning)"},
+        {"id": "google/gemma-4-31b", "name": "Gemma 4 31B (Free · Multimodal)"},
+        {"id": "qwen/qwen3.5-397b-a17b", "name": "Qwen 3.5 397B MoE (Free)"},
+        {"id": "nvidia/nemotron-3-ultra-550b-a55b", "name": "Nemotron 3 Ultra 550B (Free)"},
+        {"id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "name": "Nemotron 3 Nano Omni 30B (Free · Vision)"},
+        {"id": "meta/llama-3.3-70b-instruct", "name": "Llama 3.3 70B Instruct (Free)"},
+        {"id": "meta/llama-3.2-90b-vision-instruct", "name": "Llama 3.2 90B Vision (Free · Vision)"},
+        {"id": "mistralai/mistral-large-3-675b", "name": "Mistral Large 3 675B (Free)"},
+        {"id": "z-ai/glm-5-3-flash", "name": "GLM-5.3 Flash (Free · Multimodal)"},
+        {"id": "minimax/minimax-m3.1-flash", "name": "MiniMax M3.1 Flash (Free · Coding)"},
+    ],
+    "openrouter": [
+        {"id": "deepseek/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash"},
+        {"id": "anthropic/claude-sonnet-5.5", "name": "Claude Sonnet 5.5"},
+        {"id": "anthropic/claude-opus-5.5", "name": "Claude Opus 5.5"},
+        {"id": "openai/gpt-6.3-astra", "name": "GPT-6.3 Astra"},
+        {"id": "google/gemini-4-neon", "name": "Gemini 4 Neon"},
+        {"id": "qwen/qwen3.8-27b", "name": "Qwen 3.8 27B"},
+        {"id": "google/gemma-4-31b:free", "name": "Gemma 4 31B (Free)"},
+    ],
+}
 
 
 def build_system_prompt(lang: str) -> str:
@@ -16,7 +52,7 @@ def build_system_prompt(lang: str) -> str:
         lang_rule = "Write title, speech, specs, steps, and SVG labels in concise English."
     else:
         lang_rule = "Write title, speech, specs, steps, and SVG labels in Traditional Chinese (繁體中文)."
-    return f"""You are JARVIS, an engineering workbench blueprint AI assistant.
+    return f"""You are Personal Wingman (JARVIS), an engineering workbench blueprint AI assistant.
 {lang_rule}
 Respond ONLY with a valid JSON object (no markdown fences, no extra text) using this exact schema:
 {{
@@ -40,16 +76,23 @@ SVG rules:
 """
 
 
-def load_env_key() -> str:
-    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    if key:
-        return key
-    env_file = BASE_DIR / ".env"
+def load_env_key(provider: str) -> str:
+    env_names = ["NVIDIA_API_KEY", "OPENROUTER_API_KEY"] if provider == "nvidia" else ["OPENROUTER_API_KEY", "NVIDIA_API_KEY"]
+    for name in env_names:
+        val = os.environ.get(name, "").strip()
+        if val:
+            return val
+    env_file = Path.cwd() / ".env"
+    if not env_file.exists():
+        env_file = BASE_DIR / ".env"
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if line.startswith("OPENROUTER_API_KEY="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
+            for name in env_names:
+                if line.startswith(f"{name}="):
+                    val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if val:
+                        return val
     return ""
 
 
@@ -62,9 +105,9 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
             "mode": "demo",
             "title": "Blueprint: Smiley Face (Demo)" if is_en else "工程藍圖：微笑表情（展示模式）",
             "speech": (
-                "Smiley blueprint generated. Add an OpenRouter API key in Settings for live AI drawings."
+                "Smiley blueprint generated. Add your NVIDIA NIM API key in Settings for live AI."
                 if is_en
-                else "已畫出微笑表情藍圖。在設定中填入 OpenRouter API Key 後即可繪製任意圖形。"
+                else "已畫出微笑表情藍圖。在設定填入 NVIDIA NIM API Key 後即可繪製任意圖形。"
             ),
             "specs": [
                 {"label": "Outer Diameter" if is_en else "外圓直徑", "value": "Ø 260 mm"},
@@ -149,9 +192,9 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
         }
 
     cam_note = (
-        ("Camera frame received. Add an OpenRouter API key in Settings for live vision." if is_en else "已收到鏡頭畫面，在設定填入 OpenRouter API Key 即可啟用即時辨識。")
+        ("Camera frame received. Add your NVIDIA NIM API key in Settings for live vision." if is_en else "已收到鏡頭畫面，在設定填入 NVIDIA NIM API Key 即可啟用即時辨識。")
         if has_image
-        else ("Demo mode. Add an OpenRouter API key in Settings to unlock live AI." if is_en else "目前為展示模式，在設定填入 OpenRouter API Key 即可啟用雲端 AI。")
+        else ("Demo mode. Add your NVIDIA NIM API key in Settings to unlock live AI." if is_en else "目前為展示模式，在設定填入 NVIDIA NIM API Key 即可啟用免費雲端模型。")
     )
     return {
         "mode": "demo",
@@ -183,9 +226,9 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
     <text x="640" y="428" fill="#94a3b8" stroke="none" font-size="13">WORKBENCH SURFACE</text>
     <rect x="145" y="365" width="42" height="55" rx="3"/>
     <line x1="166" y1="365" x2="210" y2="170" stroke-width="4"/>
-    <circle cx="210" cy="170" r="8" fill="#0d1117" stroke="#f59e0b" stroke-width="2.5"/>
+    <circle cx="210" cy="170" r="8" fill="#0c0e12" stroke="#f59e0b" stroke-width="2.5"/>
     <line x1="210" y1="170" x2="470" y2="115" stroke-width="4"/>
-    <circle cx="470" cy="115" r="7" fill="#0d1117" stroke="#f59e0b" stroke-width="2.5"/>
+    <circle cx="470" cy="115" r="7" fill="#0c0e12" stroke="#f59e0b" stroke-width="2.5"/>
     <rect x="448" y="123" width="44" height="28" rx="3" stroke="#f59e0b"/>
     <text x="515" y="140" fill="#f59e0b" stroke="none" font-size="14">1080P CAMERA</text>
     <polygon points="470,158 310,390 630,390" stroke="#334155" stroke-dasharray="6,6"/>
@@ -199,6 +242,8 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
 
 def extract_json(text: str) -> dict:
     text = text.strip()
+    # Strip <think>...</think> reasoning blocks if returned by reasoning models (DeepSeek R1 / Nemotron)
+    text = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
     if fence:
         text = fence.group(1)
@@ -219,33 +264,67 @@ def extract_json(text: str) -> dict:
     }
 
 
-def call_openrouter(prompt: str, api_key: str, model: str, image_base64: str, lang: str) -> dict:
-    user_content = [{"type": "text", "text": prompt}]
+def resolve_base_url(provider: str, custom_url: str) -> str:
+    if provider == "custom" and custom_url.strip():
+        return custom_url.strip().rstrip("/")
+    return PROVIDER_URLS.get(provider, PROVIDER_URLS["nvidia"])
+
+
+def fetch_provider_models(provider: str, api_key: str, custom_url: str) -> list:
+    base = resolve_base_url(provider, custom_url)
+    headers = {"Accept": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = urllib.request.Request(f"{base}/models", headers=headers, method="GET")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    items = body.get("data", []) if isinstance(body, dict) else []
+    models = []
+    for m in items:
+        mid = m.get("id")
+        if mid:
+            models.append({"id": mid, "name": m.get("name") or mid})
+    models.sort(key=lambda x: x["id"])
+    return models
+
+
+def call_llm(prompt: str, provider: str, api_key: str, model: str, image_base64: str, lang: str, custom_url: str) -> dict:
+    base = resolve_base_url(provider, custom_url)
     if image_base64:
         if not image_base64.startswith("data:image/"):
             image_base64 = f"data:image/jpeg;base64,{image_base64}"
-        user_content.append({"type": "image_url", "image_url": {"url": image_base64}})
+        user_content = [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": image_base64}},
+        ]
+    else:
+        # Use plain string when no image is attached for maximum compatibility with text-only NIM models
+        user_content = prompt
 
     payload = {
-        "model": model or "google/gemini-2.5-flash",
+        "model": model or "deepseek-ai/deepseek-v4.1-flash",
         "messages": [
             {"role": "system", "content": build_system_prompt(lang)},
             {"role": "user", "content": user_content},
         ],
         "temperature": 0.4,
+        "max_tokens": 4096,
     }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    if provider == "openrouter":
+        headers["HTTP-Referer"] = f"http://localhost:{PORT}"
+        headers["X-Title"] = "Personal Wingman"
+
     req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions",
+        f"{base}/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": f"http://localhost:{PORT}",
-            "X-Title": "JARVIS Desktop Blueprint",
-        },
+        headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
+    with urllib.request.urlopen(req, timeout=90) as resp:
         body = json.loads(resp.read().decode("utf-8"))
     content = body["choices"][0]["message"]["content"]
     return extract_json(content)
@@ -253,7 +332,7 @@ def call_openrouter(prompt: str, api_key: str, model: str, image_base64: str, la
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
-        print(f"[JARVIS] {fmt % args}")
+        print(f"[Wingman] {fmt % args}")
 
     def _send_cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -280,7 +359,15 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         if self.path == "/api/health":
-            self._send_json(200, {"ok": True, "has_env_key": bool(load_env_key())})
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "has_nvidia_env": bool(load_env_key("nvidia")),
+                    "has_openrouter_env": bool(load_env_key("openrouter")),
+                    "curated_models": CURATED_MODELS,
+                },
+            )
             return
         if self.path in ("/", "/index.html"):
             html = (BASE_DIR / "index.html").read_bytes()
@@ -293,35 +380,59 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length)
+        try:
+            req_data = json.loads(raw.decode("utf-8"))
+        except Exception:
+            self._send_json(400, {"error": "Invalid JSON"})
+            return
+
+        if self.path == "/api/models":
+            provider = str(req_data.get("provider", "nvidia")).strip()
+            api_key = str(req_data.get("api_key", "")).strip() or load_env_key(provider)
+            custom_url = str(req_data.get("custom_url", "")).strip()
+            try:
+                models = fetch_provider_models(provider, api_key, custom_url)
+                self._send_json(200, {"models": models})
+            except Exception as e:
+                self._send_json(502, {"error": f"Failed to fetch models: {e}"})
+            return
+
         if self.path != "/api/ask":
             self.send_error(404)
             return
+
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length)
-            req_data = json.loads(raw.decode("utf-8"))
             prompt = str(req_data.get("prompt", "")).strip()
             lang = str(req_data.get("lang", "zh-TW")).strip()
+            provider = str(req_data.get("provider", "nvidia")).strip()
+            custom_url = str(req_data.get("custom_url", "")).strip()
             if not prompt:
                 self._send_json(400, {"error": "Empty prompt" if lang == "en" else "請輸入指令或使用語音輸入"})
                 return
-            api_key = str(req_data.get("api_key", "")).strip() or load_env_key()
-            model = str(req_data.get("model", "google/gemini-2.5-flash")).strip()
+            api_key = str(req_data.get("api_key", "")).strip() or load_env_key(provider)
+            model = str(req_data.get("model", "deepseek-ai/deepseek-v4.1-flash")).strip()
             image_b64 = str(req_data.get("image_base64", "")).strip()
 
             if not api_key:
                 self._send_json(200, demo_response(prompt, bool(image_b64), lang))
                 return
 
-            result = call_openrouter(prompt, api_key, model, image_b64, lang)
+            result = call_llm(prompt, provider, api_key, model, image_b64, lang, custom_url)
             self._send_json(200, result)
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")
-            self._send_json(502, {"error": f"OpenRouter API error ({e.code}): {err_body[:300]}"})
+            self._send_json(502, {"error": f"API error ({e.code}): {err_body[:300]}"})
         except Exception as e:
             self._send_json(500, {"error": f"Server error: {e}"})
 
 
+def start_server(port: int = PORT) -> ThreadingHTTPServer:
+    srv = ThreadingHTTPServer((HOST, port), Handler)
+    return srv
+
+
 if __name__ == "__main__":
-    print(f"JARVIS Blueprint running at http://localhost:{PORT}")
-    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    print(f"Personal Wingman running at http://localhost:{PORT}")
+    start_server(PORT).serve_forever()

@@ -1,21 +1,23 @@
-# Personal Wingman — JARVIS Blueprint
+# Personal Wingman
 
-Minimalist local web workbench for generating technical SVG blueprints via voice, text, and optional desk camera input.
+Installable Windows desktop AI blueprint workbench with native NVIDIA NIM free models and OpenRouter support.
 
 ## Features
 
-- Zero-dependency Python standard library backend (`uv run server.py`)
-- Minimalist dark UI styled with Emil Kowalski design-engineering principles (hairline shadows, GPU-only `transform`/`opacity` micro-interactions, `tabular-nums`, reduced-motion support)
-- Traditional Chinese (`繁體中文`) and English interface toggle
-- Built-in Demo Mode (works immediately without an API key) + OpenRouter cloud multimodal support
-- Voice input, TTS readout, and desk camera capture managed inside a single Settings dialog
+- **Native Desktop App**: Runs in a standalone Windows desktop window via Edge WebView2 (`pywebview`), packaged as `PersonalWingman.exe` with one-click installation (`install.bat`).
+- **NVIDIA NIM Free Models + Live Catalog**: Preloaded with DeepSeek V4.1 Flash, DeepSeek V4 Pro, DeepSeek R1, Gemma 4 31B, Qwen 3.5 397B, Nemotron 3 Ultra/Omni, Llama 3.3/3.2 Vision, Mistral Large 3, GLM-5.3 Flash, MiniMax M3.1 Flash — plus one-click live `/v1/models` fetching and custom model IDs.
+- **Minimalist Design Engineering**: Flat dark interface, hairline shadows, GPU-only `transform`/`opacity` micro-interactions, pure SVG icon controls, and Traditional Chinese / English toggle.
 
-## Quick Start
+## Install as a Windows App
 
-1. Double-click `start.bat` (or run `uv run server.py` and open `http://localhost:8765`).
-2. Click **Settings** (`設定`) to configure your OpenRouter API key, language, microphone, and camera.
-3. Type or speak a command to generate a blueprint SVG.
+1. Double-click `install.bat`.
+2. It builds `PersonalWingman.exe` (if not already built), installs it to `%LOCALAPPDATA%\PersonalWingman\`, creates Desktop and Start Menu shortcuts, and launches the app.
+3. Click the gear icon in the top-right corner to paste your `nvapi-...` NVIDIA NIM API key and select a model.
 
-## Environment Variables (Optional)
+To uninstall, double-click `uninstall.bat`.
 
-Copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`, or enter it directly inside the Settings dialog.
+## Run from Source
+
+```bash
+uv run --python 3.12 app.py
+```
