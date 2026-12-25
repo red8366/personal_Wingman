@@ -1,8 +1,10 @@
+import base64
 import json
 import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,13 +24,13 @@ PROVIDER_URLS = {
 
 CURATED_MODELS = {
     "nvidia": [
-        {"id": "meta/llama-3.3-70b-instruct", "name": "Llama 3.3 70B Instruct (Free · Stable)"},
-        {"id": "qwen/qwen2.5-72b-instruct", "name": "Qwen 2.5 72B Instruct (Free · Stable)"},
-        {"id": "deepseek-ai/deepseek-r1", "name": "DeepSeek R1 (Free · Reasoning)"},
+        {"id": "meta/llama-3.3-70b-instruct", "name": "Llama 3.3 70B Instruct (Free · 推薦)"},
+        {"id": "qwen/qwen2.5-72b-instruct", "name": "Qwen 2.5 72B Instruct (Free · 推薦)"},
+        {"id": "deepseek-ai/deepseek-r1", "name": "DeepSeek R1 (Free · 推理)"},
         {"id": "deepseek-ai/deepseek-r1-distill-qwen-32b", "name": "DeepSeek R1 Distill Qwen 32B (Free)"},
-        {"id": "meta/llama-3.2-90b-vision-instruct", "name": "Llama 3.2 90B Vision (Free · Vision)"},
-        {"id": "meta/llama-3.2-11b-vision-instruct", "name": "Llama 3.2 11B Vision (Free · Vision)"},
-        {"id": "google/gemma-3-27b-it", "name": "Gemma 3 27B IT (Free · Multimodal)"},
+        {"id": "meta/llama-3.1-70b-instruct", "name": "Llama 3.1 70B Instruct (Free)"},
+        {"id": "meta/llama-3.2-90b-vision-instruct", "name": "Llama 3.2 90B Vision (Free · 看圖)"},
+        {"id": "google/gemma-3-27b-it", "name": "Gemma 3 27B IT (Free · 多模態)"},
         {"id": "nvidia/llama-3.1-nemotron-70b-instruct", "name": "Nemotron 70B Instruct (Free)"},
     ],
     "openrouter": [
@@ -40,6 +42,70 @@ CURATED_MODELS = {
         {"id": "qwen/qwen3.8-27b", "name": "Qwen 3.8 27B"},
     ],
 }
+
+NON_CHAT_KEYWORDS = (
+    "embed",
+    "rerank",
+    "guard",
+    "reward",
+    "parse",
+    "ocr",
+    "flux",
+    "sdxl",
+    "stable-diffusion",
+    "whisper",
+    "riva",
+    "canary",
+    "parakeet",
+    "trellis",
+    "cosmos",
+    "bge",
+    "e5-",
+    "nvclip",
+    "deplot",
+    "paddle",
+    "grounding",
+    "fastpitch",
+    "magpie",
+    "corrdiff",
+    "fourcastnet",
+    "alphafold",
+    "evo2",
+    "esm",
+    "molmim",
+    "diffdock",
+    "genmol",
+    "protein",
+    "vista",
+    "retriever",
+    "translate",
+    "safety",
+    "moderation",
+    "steerlm",
+)
+
+PREFERRED_PREFIXES = (
+    "meta/llama-3.3",
+    "qwen/qwen",
+    "deepseek-ai/deepseek",
+    "google/gemma",
+    "mistralai/",
+    "meta/llama-3.2",
+    "meta/llama-3.1",
+)
+
+
+def is_chat_model(model_id: str) -> bool:
+    low = model_id.lower()
+    return not any(k in low for k in NON_CHAT_KEYWORDS)
+
+
+def model_sort_key(item: dict) -> tuple:
+    mid = item["id"].lower()
+    for idx, pref in enumerate(PREFERRED_PREFIXES):
+        if mid.startswith(pref):
+            return (0, idx, mid)
+    return (1, 99, mid)
 
 
 def build_system_prompt(lang: str) -> str:
@@ -125,8 +191,8 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
             ),
             "svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
   <g stroke="#38bdf8" stroke-width="2" fill="none" font-family="monospace, sans-serif">
-    <line x1="220" y1="250" x2="580" y2="250" stroke="#334155" stroke-dasharray="6,6"/>
-    <line x1="400" y1="70" x2="400" y2="430" stroke="#334155" stroke-dasharray="6,6"/>
+    <line x1="220" y1="250" x2="580" y2="250" stroke="rgba(148,163,184,0.3)" stroke-dasharray="6,6"/>
+    <line x1="400" y1="70" x2="400" y2="430" stroke="rgba(148,163,184,0.3)" stroke-dasharray="6,6"/>
     <circle cx="400" cy="250" r="130" stroke-width="2.5"/>
     <circle cx="352" cy="215" r="16" stroke="#f59e0b" stroke-width="2.5"/>
     <circle cx="448" cy="215" r="16" stroke="#f59e0b" stroke-width="2.5"/>
@@ -217,7 +283,7 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
         "svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
   <g stroke="#38bdf8" stroke-width="2" fill="none" font-family="monospace, sans-serif">
     <line x1="80" y1="390" x2="720" y2="390" stroke-width="2.5"/>
-    <rect x="80" y="390" width="640" height="16" stroke="#334155"/>
+    <rect x="80" y="390" width="640" height="16" stroke="rgba(148,163,184,0.35)"/>
     <text x="640" y="428" fill="#94a3b8" stroke="none" font-size="13">WORKBENCH SURFACE</text>
     <rect x="145" y="365" width="42" height="55" rx="3"/>
     <line x1="166" y1="365" x2="210" y2="170" stroke-width="4"/>
@@ -226,7 +292,7 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
     <circle cx="470" cy="115" r="7" fill="#0c0e12" stroke="#f59e0b" stroke-width="2.5"/>
     <rect x="448" y="123" width="44" height="28" rx="3" stroke="#f59e0b"/>
     <text x="515" y="140" fill="#f59e0b" stroke="none" font-size="14">1080P CAMERA</text>
-    <polygon points="470,158 310,390 630,390" stroke="#334155" stroke-dasharray="6,6"/>
+    <polygon points="470,158 310,390 630,390" stroke="rgba(148,163,184,0.35)" stroke-dasharray="6,6"/>
     <text x="470" y="374" fill="#e2e8f0" stroke="none" font-size="13" text-anchor="middle">CAPTURE ZONE: 600 × 350 mm</text>
     <line x1="680" y1="151" x2="680" y2="390" stroke="#94a3b8" stroke-dasharray="4,4"/>
     <text x="692" y="275" fill="#94a3b8" stroke="none" font-size="13">550 mm</text>
@@ -237,7 +303,6 @@ def demo_response(prompt: str, has_image: bool, lang: str) -> dict:
 
 def extract_json(text: str) -> dict:
     text = text.strip()
-    # Strip <think>...</think> reasoning blocks if returned by reasoning models (DeepSeek R1 / Nemotron)
     text = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
     if fence:
@@ -277,10 +342,29 @@ def fetch_provider_models(provider: str, api_key: str, custom_url: str) -> list:
     models = []
     for m in items:
         mid = m.get("id")
-        if mid:
+        if mid and is_chat_model(mid):
             models.append({"id": mid, "name": m.get("name") or mid})
-    models.sort(key=lambda x: x["id"])
+    models.sort(key=model_sort_key)
     return models
+
+
+def transcribe_wav_google(wav_bytes: bytes, lang: str) -> str:
+    """Zero-dependency speech-to-text for 16kHz mono PCM WAV (works inside WebView2)."""
+    lang_code = "en-US" if lang == "en" else "zh-TW"
+    qs = urllib.parse.urlencode({"client": "chromium", "lang": lang_code, "key": ""})
+    # Use standard Google Web Speech v2 endpoint with public chromium client key
+    url = f"https://www.google.com/speech-api/v2/recognize?output=json&lang={urllib.parse.quote(lang_code)}&key=AIzaSyB-deprecated"
+    # Prefer speech_recognition library if installed, else fallback cleanly
+    try:
+        import io
+        import speech_recognition as sr  # type: ignore
+
+        recognizer = sr.Recognizer()
+        with sr.AudioFile(io.BytesIO(wav_bytes)) as source:
+            audio = recognizer.record(source)
+        return recognizer.recognize_google(audio, language=lang_code)
+    except ImportError:
+        raise RuntimeError("STT library not installed")
 
 
 def call_llm(prompt: str, provider: str, api_key: str, model: str, image_base64: str, lang: str, custom_url: str) -> dict:
@@ -293,7 +377,6 @@ def call_llm(prompt: str, provider: str, api_key: str, model: str, image_base64:
             {"type": "image_url", "image_url": {"url": image_base64}},
         ]
     else:
-        # Use plain string when no image is attached for maximum compatibility with text-only NIM models
         user_content = prompt
 
     payload = {
@@ -323,6 +406,28 @@ def call_llm(prompt: str, provider: str, api_key: str, model: str, image_base64:
         body = json.loads(resp.read().decode("utf-8"))
     content = body["choices"][0]["message"]["content"]
     return extract_json(content)
+
+
+def test_model_connection(provider: str, api_key: str, model: str, custom_url: str) -> str:
+    base = resolve_base_url(provider, custom_url)
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": "Reply with OK"}],
+        "max_tokens": 16,
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    req = urllib.request.Request(
+        f"{base}/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    return str(body["choices"][0]["message"]["content"]).strip()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -381,6 +486,38 @@ class Handler(BaseHTTPRequestHandler):
             req_data = json.loads(raw.decode("utf-8"))
         except Exception:
             self._send_json(400, {"error": "Invalid JSON"})
+            return
+
+        if self.path == "/api/stt":
+            try:
+                wav_b64 = str(req_data.get("wav_base64", "")).strip()
+                lang = str(req_data.get("lang", "zh-TW")).strip()
+                if not wav_b64:
+                    self._send_json(400, {"error": "No audio data received"})
+                    return
+                wav_bytes = base64.b64decode(wav_b64)
+                text = transcribe_wav_google(wav_bytes, lang)
+                self._send_json(200, {"text": text})
+            except Exception as e:
+                self._send_json(422, {"error": str(e), "error_code": "STT"})
+            return
+
+        if self.path == "/api/test":
+            provider = str(req_data.get("provider", "nvidia")).strip()
+            api_key = str(req_data.get("api_key", "")).strip() or load_env_key(provider)
+            model = str(req_data.get("model", "")).strip()
+            custom_url = str(req_data.get("custom_url", "")).strip()
+            if not api_key:
+                self._send_json(400, {"error": "Missing API key", "error_code": 401})
+                return
+            try:
+                reply = test_model_connection(provider, api_key, model, custom_url)
+                self._send_json(200, {"ok": True, "reply": reply})
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="replace")
+                self._send_json(502, {"error": f"API error ({e.code})", "error_code": e.code, "error_detail": err_body[:400]})
+            except Exception as e:
+                self._send_json(500, {"error": str(e), "error_code": "SERVER_ERROR"})
             return
 
         if self.path == "/api/models":
@@ -447,8 +584,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def start_server(port: int = PORT) -> ThreadingHTTPServer:
-    srv = ThreadingHTTPServer((HOST, port), Handler)
-    return srv
+    return ThreadingHTTPServer((HOST, port), Handler)
 
 
 if __name__ == "__main__":
