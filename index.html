@@ -42,8 +42,8 @@
     }
 
     header {
-      height: 52px;
-      padding: 0 18px;
+      height: 50px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -59,6 +59,12 @@
       font-size: 14px;
       font-weight: 600;
       letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .badge {
@@ -82,10 +88,10 @@
       color: var(--text);
       border: 0;
       box-shadow: 0 0 0 1px var(--ring-strong);
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 7px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       font-family: inherit;
       display: inline-flex;
@@ -105,25 +111,23 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
     }
 
-    button:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     button.icon-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       border-radius: 8px;
       color: var(--muted);
     }
 
-    button.icon-btn:hover:not(:disabled) {
-      color: var(--text);
+    button.icon-btn:hover:not(:disabled) { color: var(--text); }
+
+    button.icon-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
     }
 
     button.primary {
@@ -143,18 +147,27 @@
       box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.5);
     }
 
-    /* Resizable Workspace Layout */
+    /* Strict Shell: Upper panels + optional Inspector drawer sit strictly above footer */
+    #body-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     main {
       flex: 1;
       display: flex;
       padding: 12px;
-      min-height: 0;
+      min-height: 180px;
+      overflow: hidden;
       gap: 0;
     }
 
     .stage {
       flex: 1;
-      min-width: 280px;
+      min-width: 260px;
       position: relative;
       border-radius: 10px;
       background: var(--surface);
@@ -215,7 +228,7 @@
     }
 
     .stage-header {
-      height: 44px;
+      height: 42px;
       padding: 0 14px;
       display: flex;
       justify-content: space-between;
@@ -283,6 +296,7 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
+      overflow: hidden;
       flex-shrink: 0;
     }
 
@@ -290,9 +304,9 @@
       background: var(--surface);
       box-shadow: var(--shadow-sm);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       overflow: auto;
-      min-height: 76px;
+      min-height: 72px;
       display: flex;
       flex-direction: column;
     }
@@ -314,62 +328,39 @@
       letter-spacing: 0.06em;
     }
 
-    /* Error Diagnostics Box */
+    .mini-link {
+      font-size: 11px;
+      color: var(--muted);
+      background: transparent;
+      box-shadow: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .mini-link:hover:not(:disabled) {
+      color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: none;
+    }
+
     #error-card {
       display: none;
       margin-bottom: 10px;
       background: var(--danger-soft);
       box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.38);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       flex-shrink: 0;
       animation: bp-enter 180ms var(--ease-out) both;
     }
 
-    #error-card.visible {
-      display: block;
-    }
-
-    .err-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .err-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--danger);
-    }
-
-    .err-desc {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .err-fix {
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .err-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .err-actions button {
-      font-size: 11.5px;
-      padding: 4px 9px;
-    }
-
+    #error-card.visible { display: block; }
+    .err-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .err-title { font-size: 12.5px; font-weight: 600; color: var(--danger); }
+    .err-desc { font-size: 12.5px; line-height: 1.5; color: var(--text); margin-bottom: 5px; }
+    .err-fix { font-size: 12px; line-height: 1.45; color: var(--muted); margin-bottom: 8px; }
+    .err-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .err-actions button { font-size: 11.5px; padding: 4px 9px; }
     .err-raw {
       margin-top: 8px;
       padding: 8px;
@@ -379,20 +370,17 @@
       font-size: 11px;
       color: var(--muted);
       word-break: break-all;
-      max-height: 90px;
+      max-height: 84px;
       overflow: auto;
       display: none;
     }
-
-    .err-raw.open {
-      display: block;
-    }
+    .err-raw.open { display: block; }
 
     .spec-row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      padding: 6px 0;
+      padding: 5px 0;
       box-shadow: 0 1px 0 var(--ring);
       font-size: 13px;
       font-variant-numeric: tabular-nums;
@@ -405,18 +393,110 @@
       margin: 0;
       padding-left: 18px;
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.6;
       color: var(--text);
+    }
+
+    /* IDE-style Bottom Inspector / Console Drawer */
+    #inspector-splitter {
+      display: none;
+      height: 8px;
+      background: var(--bg);
+      box-shadow: 0 -1px 0 var(--ring);
+    }
+
+    #inspector-splitter.open { display: flex; }
+
+    #inspector-drawer {
+      display: none;
+      height: 200px;
+      min-height: 110px;
+      max-height: 55vh;
+      background: var(--surface);
+      box-shadow: 0 -1px 0 var(--ring);
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    #inspector-drawer.open { display: flex; }
+
+    .drawer-bar {
+      height: 36px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 0 var(--ring);
+      flex-shrink: 0;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      box-shadow: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface-hover);
+      box-shadow: 0 0 0 1px var(--ring-strong);
+    }
+
+    .tab-count {
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow: auto;
+      padding: 10px 14px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 10px;
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .log-time { color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .log-ok { color: var(--ok); }
+    .log-err { color: var(--danger); }
+    .log-info { color: var(--text); }
+
+    pre.code-view {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
     }
 
     footer {
       padding: 10px 14px;
       background: var(--surface);
-      box-shadow: 0 -1px 0 var(--ring);
+      box-shadow: 0 -1px 0 var(--ring-strong);
       display: flex;
       gap: 8px;
       align-items: center;
       flex-shrink: 0;
+      z-index: 5;
     }
 
     #prompt {
@@ -434,9 +514,7 @@
       transition: box-shadow 150ms ease;
     }
 
-    #prompt:focus {
-      box-shadow: 0 0 0 1px var(--accent);
-    }
+    #prompt:focus { box-shadow: 0 0 0 1px var(--accent); }
 
     #status {
       font-size: 12px;
@@ -466,53 +544,18 @@
         overlay 180ms allow-discrete;
     }
 
-    dialog[open] {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+    dialog[open] { opacity: 1; transform: translateY(0) scale(1); }
 
     @starting-style {
-      dialog[open] {
-        opacity: 0;
-        transform: translateY(6px) scale(0.97);
-      }
+      dialog[open] { opacity: 0; transform: translateY(6px) scale(0.97); }
     }
 
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(2px);
-    }
-
-    dialog h3 {
-      margin: 0 0 14px 0;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .setting-group {
-      padding: 10px 0;
-      box-shadow: 0 -1px 0 var(--ring);
-    }
-
-    .setting-group:first-of-type {
-      box-shadow: none;
-      padding-top: 0;
-    }
-
-    dialog label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 8px 0 5px;
-    }
-
-    .inline-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
+    dialog::backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px); }
+    dialog h3 { margin: 0 0 14px 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .setting-group { padding: 10px 0; box-shadow: 0 -1px 0 var(--ring); }
+    .setting-group:first-of-type { box-shadow: none; padding-top: 0; }
+    dialog label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 5px; }
+    .inline-row { display: flex; gap: 6px; align-items: center; }
     .inline-row select { flex: 1; }
 
     dialog input[type="password"],
@@ -531,27 +574,9 @@
       transition: box-shadow 150ms ease;
     }
 
-    dialog input:focus,
-    dialog select:focus {
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-
-    .dialog-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
-      padding-top: 14px;
-      box-shadow: 0 -1px 0 var(--ring);
-    }
+    dialog input:focus, dialog select:focus { box-shadow: 0 0 0 1px var(--accent); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 13px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 14px; box-shadow: 0 -1px 0 var(--ring); }
 
     #toast {
       position: fixed;
@@ -570,11 +595,7 @@
       z-index: 20;
     }
 
-    #toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
     #toast.error {
       color: var(--danger);
       box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
@@ -594,68 +615,104 @@
       <span>Personal Wingman</span>
       <span id="mode-badge" class="badge">展示模式</span>
     </div>
-    <button id="btn-settings" class="icon-btn" aria-label="設定" title="設定">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-    </button>
+    <div class="header-actions">
+      <button id="btn-inspector" class="icon-btn" aria-label="檢查面板" title="檢查面板 (Ctrl+J)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="3" y1="15" x2="21" y2="15"></line>
+          <polyline points="8 9 10 11 8 13"></polyline>
+          <line x1="12" y1="12" x2="16" y2="12"></line>
+        </svg>
+      </button>
+      <button id="btn-settings" class="icon-btn" aria-label="設定" title="設定">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
   </header>
 
-  <main id="workspace">
-    <section class="stage" id="stage-pane">
-      <div class="stage-header">
-        <span id="bp-title">待命中</span>
-        <button id="btn-download" style="padding:4px 10px;font-size:12px;">下載 SVG</button>
-      </div>
-      <div id="blueprint-wrap">
-        <div id="empty-hint" style="text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8;">
-          使用下方文字或麥克風輸入指令（拖曳框線可自由調整各區塊大小）
+  <div id="body-shell">
+    <main id="workspace">
+      <section class="stage" id="stage-pane">
+        <div class="stage-header">
+          <span id="bp-title">待命中</span>
+          <button id="btn-download" style="padding:4px 10px;font-size:12px;">下載 SVG</button>
+        </div>
+        <div id="blueprint-wrap">
+          <div id="empty-hint" style="text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8;">
+            使用下方文字或麥克風輸入指令（拖曳框線可自由調整各區塊大小）
+          </div>
+        </div>
+        <div id="cam-box">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <div id="cam-label" class="cam-label">即時桌面鏡頭</div>
+        </div>
+      </section>
+
+      <div class="splitter-x" id="split-main" title="拖曳調整左右寬度（雙擊重設）"></div>
+
+      <aside id="side-pane">
+        <div id="error-card" role="alert">
+          <div class="err-head">
+            <span class="err-title" id="err-title">錯誤診斷</span>
+            <button id="btn-err-close" style="padding:2px 7px;font-size:11px;">關閉</button>
+          </div>
+          <div class="err-desc" id="err-desc"></div>
+          <div class="err-fix" id="err-fix"></div>
+          <div class="err-actions">
+            <button id="btn-err-settings" class="primary">開啟設定修正</button>
+            <button id="btn-err-raw">檢視原始訊息</button>
+          </div>
+          <div class="err-raw" id="err-raw"></div>
+        </div>
+
+        <div class="card" id="card-reply" style="flex: 1 1 0;">
+          <div class="card-header"><h3 id="h-reply">AI 回覆</h3></div>
+          <div id="speech-text" style="font-size:13px;line-height:1.6;">等待指令</div>
+        </div>
+
+        <div class="splitter-y" id="split-r1" title="拖曳調整高度（雙擊重設）"></div>
+
+        <div class="card" id="card-specs" style="flex: 1 1 0;">
+          <div class="card-header">
+            <h3 id="h-specs">規格參數</h3>
+            <button id="btn-inspect-specs" class="mini-link">檢查</button>
+          </div>
+          <div id="specs-list" style="font-size:13px;color:var(--muted);">—</div>
+        </div>
+
+        <div class="splitter-y" id="split-r2" title="拖曳調整高度（雙擊重設）"></div>
+
+        <div class="card" id="card-steps" style="flex: 1 1 0;">
+          <div class="card-header"><h3 id="h-steps">操作步驟</h3></div>
+          <ol id="steps-list" class="steps"></ol>
+        </div>
+      </aside>
+    </main>
+
+    <div class="splitter-y" id="inspector-splitter" title="拖曳調整檢查面板高度"></div>
+
+    <section id="inspector-drawer" aria-label="Inspector">
+      <div class="drawer-bar">
+        <div class="drawer-tabs">
+          <button class="tab-btn active" data-tab="console" id="tab-console">終端日誌</button>
+          <button class="tab-btn" data-tab="problems" id="tab-problems">
+            <span id="tab-problems-label">報錯紀錄</span>
+            <span class="tab-count" id="problems-count" style="display:none;">0</span>
+          </button>
+          <button class="tab-btn" data-tab="raw" id="tab-raw">原始 JSON / SVG</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-drawer-copy" style="padding:3px 9px;font-size:11.5px;">複製</button>
+          <button id="btn-drawer-clear" style="padding:3px 9px;font-size:11.5px;">清除</button>
+          <button id="btn-drawer-close" style="padding:3px 9px;font-size:11.5px;">收合</button>
         </div>
       </div>
-      <div id="cam-box">
-        <video id="cam-video" autoplay playsinline muted></video>
-        <div id="cam-label" class="cam-label">即時桌面鏡頭</div>
-      </div>
+      <div class="drawer-body" id="drawer-body"></div>
     </section>
-
-    <div class="splitter-x" id="split-main" title="拖曳調整左右寬度（雙擊重設）"></div>
-
-    <aside id="side-pane">
-      <div id="error-card" role="alert">
-        <div class="err-head">
-          <span class="err-title" id="err-title">錯誤診斷</span>
-          <button id="btn-err-close" style="padding:2px 7px;font-size:11px;">關閉</button>
-        </div>
-        <div class="err-desc" id="err-desc"></div>
-        <div class="err-fix" id="err-fix"></div>
-        <div class="err-actions">
-          <button id="btn-err-settings" class="primary">開啟設定修正</button>
-          <button id="btn-err-raw">檢視原始訊息</button>
-        </div>
-        <div class="err-raw" id="err-raw"></div>
-      </div>
-
-      <div class="card" id="card-reply" style="flex: 0 0 170px;">
-        <div class="card-header"><h3 id="h-reply">AI 回覆</h3></div>
-        <div id="speech-text" style="font-size:13px;line-height:1.6;">等待指令</div>
-      </div>
-
-      <div class="splitter-y" id="split-r1" title="拖曳調整高度（雙擊重設）"></div>
-
-      <div class="card" id="card-specs" style="flex: 0 0 180px;">
-        <div class="card-header"><h3 id="h-specs">規格參數</h3></div>
-        <div id="specs-list" style="font-size:13px;color:var(--muted);">—</div>
-      </div>
-
-      <div class="splitter-y" id="split-r2" title="拖曳調整高度（雙擊重設）"></div>
-
-      <div class="card" id="card-steps" style="flex: 1 1 160px;">
-        <div class="card-header"><h3 id="h-steps">操作步驟</h3></div>
-        <ol id="steps-list" class="steps"></ol>
-      </div>
-    </aside>
-  </main>
+  </div>
 
   <footer>
     <button id="btn-mic" class="icon-btn" aria-label="語音輸入" title="語音輸入">
@@ -740,20 +797,27 @@
       "zh-TW": {
         demo: "展示模式",
         settings: "設定",
+        inspector: "檢查面板 (Ctrl+J)",
+        inspectBtn: "檢查",
         standby: "待命中",
         download: "下載 SVG",
         empty: "使用下方文字或麥克風輸入指令（拖曳框線可自由調整各區塊大小）",
         camLabel: "即時桌面鏡頭",
         reply: "AI 回覆",
-        waiting: "等待指令",
         specs: "規格參數",
         steps: "操作步驟",
+        tabConsole: "終端日誌",
+        tabProblems: "報錯紀錄",
+        tabRaw: "原始 JSON / SVG",
+        copy: "複製",
+        copied: "已複製到剪貼簿",
+        clear: "清除",
+        close: "收合",
         micTitle: "語音輸入",
         micStopTitle: "停止錄音",
         placeholder: "輸入指令，例如：畫一個笑臉",
         send: "傳送",
         sending: "傳送中...",
-        ready: "就緒",
         connected: "已連線",
         offline: "錯誤",
         thinking: "生成中...",
@@ -786,20 +850,27 @@
       "en": {
         demo: "Demo Mode",
         settings: "Settings",
+        inspector: "Inspector Panel (Ctrl+J)",
+        inspectBtn: "Inspect",
         standby: "Standby",
         download: "Download SVG",
         empty: "Type or speak a command below (drag panel dividers to resize freely).",
         camLabel: "Live Desk Feed",
         reply: "AI Reply",
-        waiting: "Waiting for command",
         specs: "Specifications",
         steps: "Steps",
+        tabConsole: "Console",
+        tabProblems: "Problems",
+        tabRaw: "Raw JSON / SVG",
+        copy: "Copy",
+        copied: "Copied to clipboard",
+        clear: "Clear",
+        close: "Hide",
         micTitle: "Voice Input",
         micStopTitle: "Stop Recording",
         placeholder: "Type a command, e.g. Draw a smiley face",
         send: "Send",
         sending: "Sending...",
-        ready: "Ready",
         connected: "Connected",
         offline: "Error",
         thinking: "Generating...",
@@ -837,8 +908,8 @@
       const raw = String(rawMessage || "");
       const table = {
         "410": isEn
-          ? { title: "HTTP 410 — Model Deprecated / Removed", desc: "The selected model is no longer hosted or has been renamed on the API server.", fix: "Fix: Open Settings, click 'Fetch Live' to load currently active models, and pick a new one." }
-          : { title: "報錯 410：此模型已下架或改名", desc: "NVIDIA NIM / 雲端平台已停止提供這個模型 ID，所以伺服器拒絕請求。", fix: "解決方式：點下方「開啟設定修正」→ 按「抓取清單」載入目前線上可用的模型，改選其他模型後儲存。" },
+          ? { title: "HTTP 410 — Model Deprecated / Removed", desc: "The selected model is no longer hosted or has been renamed on the API server.", fix: "Fix: Open Settings, click 'Fetch Live' to load active models, and pick a new one." }
+          : { title: "報錯 410：此模型已下架或改名", desc: "NVIDIA NIM / 雲端平台已停止提供這個模型 ID，所以伺服器拒絕請求。", fix: "解決方式：點下方「開啟設定修正」→ 按「抓取清單」載入目前線上可用模型，換一個模型儲存。" },
         "401": isEn
           ? { title: "HTTP 401 — Invalid API Key", desc: "Your API key was rejected (wrong key, missing prefix, or expired).", fix: "Fix: Open Settings and re-paste a valid nvapi-... or sk-or-... key." }
           : { title: "報錯 401：API 金鑰無效或過期", desc: "伺服器驗證失敗，通常是金鑰貼錯、多出空格或金鑰已失效。", fix: "解決方式：打開設定重新貼上正確的 nvapi-... 金鑰（或清空以使用展示模式）。" },
@@ -865,14 +936,9 @@
           ? { title: `HTTP ${c} — Cloud Server Busy`, desc: "The remote AI provider encountered a temporary server error or timeout.", fix: "Fix: Wait a moment and retry, or switch to another model." }
           : { title: `報錯 ${c}：雲端伺服器暫時異常`, desc: "遠端模型伺服器忙碌或連線逾時。", fix: "解決方式：稍等幾秒再試，或到設定切換其他模型。" };
       }
-      if (raw.toLowerCase().includes("failed to fetch") || raw.toLowerCase().includes("network")) {
-        return isEn
-          ? { title: "Network Error — Cannot Reach Server", desc: "The app could not connect to the local backend or network.", fix: "Fix: Check your internet connection or restart Personal Wingman." }
-          : { title: "連線報錯：無法連上伺服器", desc: "網路斷線或本機後端未回應。", fix: "解決方式：確認網路連線正常，或重新啟動 Personal Wingman。" };
-      }
       return isEn
-        ? { title: `Error ${c || ""}`.trim(), desc: raw || "Unexpected error occurred.", fix: "Fix: Open Settings to verify your API key and model." }
-        : { title: `系統報錯 ${c || ""}`.trim(), desc: raw || "發生未預期的錯誤。", fix: "解決方式：點擊「檢視原始訊息」或開啟設定檢查 API 金鑰與模型。" };
+        ? { title: `Error ${c || ""}`.trim(), desc: raw || "Unexpected error occurred.", fix: "Fix: Open Settings or Inspector to check details." }
+        : { title: `系統報錯 ${c || ""}`.trim(), desc: raw || "發生未預期的錯誤。", fix: "解決方式：點開「檢視原始訊息」或開啟設定檢查金鑰與模型。" };
     }
 
     const API_BASE = location.protocol === "file:" ? "http://localhost:8765" : "";
@@ -891,13 +957,97 @@
 
     let camStream = null;
     let currentSvg = "";
+    let lastPayload = null;
     let envKeys = { nvidia: false, openrouter: false };
     let isSending = false;
     let micActive = false;
     let rec = null;
     let toastTimer = null;
 
+    const consoleLogs = [];
+    const problemLogs = [];
+    let activeTab = "console";
+
     const $ = (id) => document.getElementById(id);
+
+    function nowStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function addLog(level, msg) {
+      consoleLogs.push({ time: nowStr(), level, msg });
+      if (consoleLogs.length > 200) consoleLogs.shift();
+      if (activeTab === "console") renderDrawer();
+    }
+
+    function renderDrawer() {
+      const body = $("drawer-body");
+      const badge = $("problems-count");
+      badge.textContent = String(problemLogs.length);
+      badge.style.display = problemLogs.length ? "inline-block" : "none";
+
+      if (activeTab === "console") {
+        body.innerHTML = consoleLogs.map(l =>
+          `<div class="log-line"><span class="log-time">${l.time}</span><span class="log-${l.level}">${escapeHtml(l.msg)}</span></div>`
+        ).join("") || `<div style="color:var(--muted)">—</div>`;
+        body.scrollTop = body.scrollHeight;
+      } else if (activeTab === "problems") {
+        body.innerHTML = problemLogs.map(p =>
+          `<div class="log-line"><span class="log-time">${p.time}</span><div><div class="log-err">${escapeHtml(p.title)}</div><div style="color:var(--muted)">${escapeHtml(p.raw)}</div></div></div>`
+        ).join("") || `<div style="color:var(--muted)">—</div>`;
+      } else {
+        body.innerHTML = `<pre class="code-view">${escapeHtml(lastPayload ? JSON.stringify(lastPayload, null, 2) : "—")}</pre>`;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function setInspectorOpen(open, tab = null) {
+      if (tab) activeTab = tab;
+      $("inspector-drawer").classList.toggle("open", open);
+      $("inspector-splitter").classList.toggle("open", open);
+      $("btn-inspector").classList.toggle("active", open);
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+      if (open) renderDrawer();
+    }
+
+    $("btn-inspector").onclick = () => setInspectorOpen(!$("inspector-drawer").classList.contains("open"));
+    $("btn-inspect-specs").onclick = () => setInspectorOpen(true, "raw");
+    $("btn-drawer-close").onclick = () => setInspectorOpen(false);
+    $("btn-drawer-clear").onclick = () => {
+      if (activeTab === "console") consoleLogs.length = 0;
+      else if (activeTab === "problems") problemLogs.length = 0;
+      else lastPayload = null;
+      renderDrawer();
+    };
+    $("btn-drawer-copy").onclick = async () => {
+      const text = activeTab === "raw"
+        ? (lastPayload ? JSON.stringify(lastPayload, null, 2) : "")
+        : activeTab === "problems"
+        ? problemLogs.map(p => `[${p.time}] ${p.title} - ${p.raw}`).join("\n")
+        : consoleLogs.map(l => `[${l.time}] ${l.msg}`).join("\n");
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(t("copied"));
+      } catch {}
+    };
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderDrawer();
+      };
+    });
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setInspectorOpen(!$("inspector-drawer").classList.contains("open"));
+      }
+    });
 
     function showToast(msg, isError = false) {
       const el = $("toast");
@@ -917,12 +1067,12 @@
       $("err-raw").classList.remove("open");
       $("btn-err-raw").textContent = t("errShowRaw");
       $("error-card").classList.add("visible");
+      problemLogs.unshift({ time: nowStr(), title: info.title, raw: rawMessage || String(code || "") });
+      addLog("err", `${info.title} | ${rawMessage || code}`);
+      renderDrawer();
     }
 
-    function hideErrorCard() {
-      $("error-card").classList.remove("visible");
-    }
-
+    function hideErrorCard() { $("error-card").classList.remove("visible"); }
     $("btn-err-close").onclick = hideErrorCard;
     $("btn-err-raw").onclick = () => {
       const opened = $("err-raw").classList.toggle("open");
@@ -952,9 +1102,7 @@
         sel.appendChild(opt);
       });
       const current = getModel();
-      if ([...sel.options].some((o) => o.value === current)) {
-        sel.value = current;
-      }
+      if ([...sel.options].some((o) => o.value === current)) sel.value = current;
     }
 
     function setMicVisual(active) {
@@ -971,6 +1119,9 @@
       document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
       $("btn-settings").setAttribute("aria-label", t("settings"));
       $("btn-settings").title = t("settings");
+      $("btn-inspector").setAttribute("aria-label", t("inspector"));
+      $("btn-inspector").title = t("inspector");
+      $("btn-inspect-specs").textContent = t("inspectBtn");
       $("btn-download").textContent = t("download");
       const empty = $("empty-hint");
       if (empty) empty.textContent = t("empty");
@@ -978,6 +1129,12 @@
       $("h-reply").textContent = t("reply");
       $("h-specs").textContent = t("specs");
       $("h-steps").textContent = t("steps");
+      $("tab-console").textContent = t("tabConsole");
+      $("tab-problems-label").textContent = t("tabProblems");
+      $("tab-raw").textContent = t("tabRaw");
+      $("btn-drawer-copy").textContent = t("copy");
+      $("btn-drawer-clear").textContent = t("clear");
+      $("btn-drawer-close").textContent = t("close");
       $("btn-err-close").textContent = t("errClose");
       $("btn-err-settings").textContent = t("errOpenSettings");
       $("btn-err-raw").textContent = $("err-raw").classList.contains("open") ? t("errHideRaw") : t("errShowRaw");
@@ -1016,18 +1173,17 @@
       badge.classList.toggle("live", active);
     }
 
-    // Free panel resizing (horizontal + vertical) with localStorage persistence
+    // Strict bounded panel resizers: no panel can ever vanish under the chat bar
     function initResizers() {
       const side = $("side-pane");
       const cardReply = $("card-reply");
       const cardSpecs = $("card-specs");
+      const cardSteps = $("card-steps");
+      const drawer = $("inspector-drawer");
+      const MIN_CARD = 72;
 
       const savedW = localStorage.getItem("pw_layout_side_w");
-      const savedH1 = localStorage.getItem("pw_layout_h1");
-      const savedH2 = localStorage.getItem("pw_layout_h2");
       if (savedW) side.style.width = savedW + "px";
-      if (savedH1) cardReply.style.flex = `0 0 ${savedH1}px`;
-      if (savedH2) cardSpecs.style.flex = `0 0 ${savedH2}px`;
 
       const splitMain = $("split-main");
       splitMain.addEventListener("pointerdown", (e) => {
@@ -1036,7 +1192,8 @@
         const startX = e.clientX;
         const startW = side.getBoundingClientRect().width;
         const onMove = (ev) => {
-          const next = Math.max(240, Math.min(window.innerWidth * 0.65, startW - (ev.clientX - startX)));
+          const maxW = Math.max(260, window.innerWidth - 300);
+          const next = Math.max(240, Math.min(maxW, startW - (ev.clientX - startX)));
           side.style.width = next + "px";
         };
         const onUp = () => {
@@ -1053,19 +1210,32 @@
         localStorage.removeItem("pw_layout_side_w");
       });
 
-      function bindVertical(splitter, targetCard, storageKey, defaultH) {
+      // Pairwise vertical splitter: adjusts ONLY topCard and bottomCard within their combined height
+      function bindPairVertical(splitter, topCard, bottomCard) {
         splitter.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           splitter.classList.add("dragging");
+          const h1 = cardReply.getBoundingClientRect().height;
+          const h2 = cardSpecs.getBoundingClientRect().height;
+          const h3 = cardSteps.getBoundingClientRect().height;
+          cardReply.style.flex = `0 0 ${h1}px`;
+          cardSpecs.style.flex = `0 0 ${h2}px`;
+          cardSteps.style.flex = `1 1 ${h3}px`;
+
           const startY = e.clientY;
-          const startH = targetCard.getBoundingClientRect().height;
+          const startTop = topCard.getBoundingClientRect().height;
+          const startBot = bottomCard.getBoundingClientRect().height;
+          const total = startTop + startBot;
+
           const onMove = (ev) => {
-            const next = Math.max(80, Math.min(window.innerHeight * 0.65, startH + (ev.clientY - startY)));
-            targetCard.style.flex = `0 0 ${next}px`;
+            const dy = ev.clientY - startY;
+            const nextTop = Math.max(MIN_CARD, Math.min(total - MIN_CARD, startTop + dy));
+            const nextBot = total - nextTop;
+            topCard.style.flex = `0 0 ${nextTop}px`;
+            bottomCard.style.flex = bottomCard === cardSteps ? `1 1 ${nextBot}px` : `0 0 ${nextBot}px`;
           };
           const onUp = () => {
             splitter.classList.remove("dragging");
-            localStorage.setItem(storageKey, Math.round(targetCard.getBoundingClientRect().height));
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
           };
@@ -1073,13 +1243,35 @@
           window.addEventListener("pointerup", onUp);
         });
         splitter.addEventListener("dblclick", () => {
-          targetCard.style.flex = `0 0 ${defaultH}px`;
-          localStorage.removeItem(storageKey);
+          cardReply.style.flex = "1 1 0";
+          cardSpecs.style.flex = "1 1 0";
+          cardSteps.style.flex = "1 1 0";
         });
       }
 
-      bindVertical($("split-r1"), cardReply, "pw_layout_h1", 170);
-      bindVertical($("split-r2"), cardSpecs, "pw_layout_h2", 180);
+      bindPairVertical($("split-r1"), cardReply, cardSpecs);
+      bindPairVertical($("split-r2"), cardSpecs, cardSteps);
+
+      // Inspector drawer top splitter (clamped between 110px and 55% of shell height)
+      const inspSplit = $("inspector-splitter");
+      inspSplit.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        inspSplit.classList.add("dragging");
+        const startY = e.clientY;
+        const startH = drawer.getBoundingClientRect().height;
+        const maxH = Math.max(160, $("body-shell").getBoundingClientRect().height - 200);
+        const onMove = (ev) => {
+          const next = Math.max(110, Math.min(maxH, startH - (ev.clientY - startY)));
+          drawer.style.height = next + "px";
+        };
+        const onUp = () => {
+          inspSplit.classList.remove("dragging");
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      });
     }
 
     async function checkServer() {
@@ -1091,6 +1283,7 @@
         if (d.curated_models) curatedModels = d.curated_models;
         refreshBadge();
         $("status").textContent = t("connected");
+        addLog("ok", "Connected to local backend (/api/health)");
       } catch (err) {
         $("status").textContent = t("offline");
         showErrorCard("NETWORK", err.message || "Failed to fetch /api/health");
@@ -1127,6 +1320,7 @@
         camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
         $("cam-video").srcObject = camStream;
         $("cam-box").style.display = "block";
+        addLog("info", "Desk camera enabled");
       } catch (err) {
         showErrorCard("CAMERA", err.message);
         $("input-cam").checked = false;
@@ -1143,6 +1337,7 @@
       const btn = $("btn-fetch-models");
       btn.disabled = true;
       btn.textContent = t("fetching");
+      addLog("info", `Fetching live models from ${$("input-provider").value}...`);
       try {
         const res = await fetch(`${API_BASE}/api/models`, {
           method: "POST",
@@ -1157,8 +1352,10 @@
         if (!res.ok || data.error) throw new Error(data.error || "Failed");
         populateModelSelect($("input-provider").value, data.models);
         showToast(`${t("fetchedCount")}${data.models.length}`);
+        addLog("ok", `Loaded ${data.models.length} models`);
       } catch (err) {
         showToast(err.message, true);
+        addLog("err", `Fetch models failed: ${err.message}`);
       } finally {
         btn.disabled = false;
         btn.textContent = t("fetchBtn");
@@ -1197,6 +1394,7 @@
       hideErrorCard();
       $("settings-dialog").close();
       showToast(t("saved"));
+      addLog("info", `Settings saved: ${getProvider()} / ${getActiveModel()}`);
     };
 
     function captureFrame() {
@@ -1226,6 +1424,8 @@
       $("btn-send").disabled = true;
       $("btn-send").textContent = t("sending");
       $("status").textContent = t("thinking");
+      const t0 = performance.now();
+      addLog("info", `POST /api/ask [${getProvider()} · ${getActiveModel()}] "${prompt}"`);
       try {
         const res = await fetch(`${API_BASE}/api/ask`, {
           method: "POST",
@@ -1241,6 +1441,7 @@
           }),
         });
         const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
         if (!res.ok || data.error) {
           const codeMatch = String(data.error || "").match(/\((\d{3})\)/);
           const errCode = data.error_code || (codeMatch ? codeMatch[1] : res.status);
@@ -1249,6 +1450,7 @@
           return;
         }
 
+        lastPayload = data;
         $("bp-title").textContent = data.title || "Blueprint";
         $("speech-text").textContent = data.speech || "";
         currentSvg = data.svg || "";
@@ -1263,6 +1465,8 @@
         $("prompt").value = "";
         speak(data.speech);
         $("status").textContent = data.mode === "live" ? t("doneLive") : t("doneDemo");
+        addLog("ok", `200 OK (${ms} ms) — ${data.title}`);
+        if (activeTab === "raw") renderDrawer();
       } catch (err) {
         $("status").textContent = t("offline");
         showErrorCard("NETWORK", err.message);
@@ -1301,6 +1505,7 @@
         setMicVisual(true);
         finalTranscript = "";
         $("status").textContent = t("listening");
+        addLog("info", "Microphone listening...");
       };
       rec.onresult = (e) => {
         let interim = "";
