@@ -6,21 +6,23 @@
   <title>Personal Wingman</title>
   <style>
     :root {
-      --bg: #0c0e12;
-      --surface: #13161c;
-      --surface-hover: #191d25;
-      --ring: rgba(255, 255, 255, 0.08);
-      --ring-strong: rgba(255, 255, 255, 0.16);
+      --bg: #080b12;
+      --glass: rgba(16, 20, 30, 0.56);
+      --glass-strong: rgba(14, 18, 27, 0.72);
+      --glass-hover: rgba(255, 255, 255, 0.08);
+      --ring: rgba(255, 255, 255, 0.10);
+      --ring-strong: rgba(255, 255, 255, 0.18);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --text: #ededef;
-      --muted: #8a8f98;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.11);
+      --danger-soft: rgba(248, 113, 113, 0.14);
       --ok: #4ade80;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --shadow-sm: 0 0 0 1px var(--ring), 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 0 0 1px var(--ring-strong), 0 12px 32px rgba(0, 0, 0, 0.5);
+      --glass-shadow: var(--highlight), 0 0 0 1px var(--ring), 0 8px 28px rgba(0, 0, 0, 0.32);
+      --glass-shadow-md: var(--highlight), 0 0 0 1px var(--ring-strong), 0 18px 44px rgba(0, 0, 0, 0.52);
     }
 
     * { box-sizing: border-box; }
@@ -36,9 +38,45 @@
       overflow: hidden;
     }
 
+    /* Full-bleed customizable background layer */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.22), transparent 46%),
+        radial-gradient(circle at 82% 76%, rgba(99, 102, 241, 0.22), transparent 50%),
+        radial-gradient(circle at 52% 48%, rgba(15, 23, 42, 0.9), #070a11 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
+    #bg-dim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: rgba(6, 9, 15, 0.32);
+      pointer-events: none;
+    }
+
     body {
       display: flex;
       flex-direction: column;
+      position: relative;
+    }
+
+    header, #body-shell, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      box-shadow: var(--glass-shadow);
     }
 
     header {
@@ -47,7 +85,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface);
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
       box-shadow: 0 1px 0 var(--ring);
       flex-shrink: 0;
     }
@@ -70,21 +110,22 @@
     .badge {
       font-size: 11px;
       font-weight: 500;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
       box-shadow: 0 0 0 1px var(--ring-strong);
       font-variant-numeric: tabular-nums;
     }
 
     .badge.live {
       color: var(--ok);
-      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35);
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.38);
     }
 
     button {
       appearance: none;
-      background: transparent;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       border: 0;
       box-shadow: 0 0 0 1px var(--ring-strong);
@@ -107,8 +148,8 @@
     }
 
     button:hover:not(:disabled) {
-      background: var(--surface-hover);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
+      background: var(--glass-hover);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
     }
 
     button:active:not(:disabled) { transform: scale(0.96); }
@@ -127,27 +168,26 @@
     button.icon-btn.active {
       color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
     }
 
     button.primary {
       color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.38);
     }
 
     button.primary:hover:not(:disabled) {
-      background: rgba(56, 189, 248, 0.2);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.24);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6);
     }
 
     button.recording {
       color: var(--danger);
       background: var(--danger-soft);
-      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.5);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.6);
     }
 
-    /* Strict Shell: Upper panels + optional Inspector drawer sit strictly above footer */
     #body-shell {
       flex: 1;
       display: flex;
@@ -169,9 +209,7 @@
       flex: 1;
       min-width: 260px;
       position: relative;
-      border-radius: 10px;
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -238,11 +276,7 @@
       flex-shrink: 0;
     }
 
-    #bp-title {
-      color: var(--text);
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
+    #bp-title { color: var(--text); font-weight: 500; letter-spacing: -0.01em; }
 
     #blueprint-wrap {
       flex: 1;
@@ -270,10 +304,10 @@
       right: 14px;
       bottom: 14px;
       width: 208px;
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
-      background: #000;
-      box-shadow: var(--shadow-md);
+      background: rgba(0, 0, 0, 0.7);
+      box-shadow: var(--glass-shadow-md);
       display: none;
       animation: bp-enter 180ms var(--ease-out) both;
     }
@@ -283,7 +317,7 @@
     .cam-label {
       font-size: 11px;
       padding: 5px 8px;
-      background: var(--surface);
+      background: var(--glass-strong);
       color: var(--muted);
       text-align: center;
       box-shadow: 0 -1px 0 var(--ring);
@@ -301,9 +335,7 @@
     }
 
     .card {
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 11px 14px;
       overflow: auto;
       min-height: 72px;
@@ -346,9 +378,11 @@
     #error-card {
       display: none;
       margin-bottom: 10px;
-      background: var(--danger-soft);
-      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.38);
-      border-radius: 10px;
+      background: rgba(50, 18, 22, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--highlight), 0 0 0 1px rgba(248, 113, 113, 0.42), 0 8px 24px rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
       padding: 11px 13px;
       flex-shrink: 0;
       animation: bp-enter 180ms var(--ease-out) both;
@@ -397,12 +431,10 @@
       color: var(--text);
     }
 
-    /* IDE-style Bottom Inspector / Console Drawer */
     #inspector-splitter {
       display: none;
       height: 8px;
-      background: var(--bg);
-      box-shadow: 0 -1px 0 var(--ring);
+      background: transparent;
     }
 
     #inspector-splitter.open { display: flex; }
@@ -412,8 +444,8 @@
       height: 200px;
       min-height: 110px;
       max-height: 55vh;
-      background: var(--surface);
-      box-shadow: 0 -1px 0 var(--ring);
+      margin: 0 12px 10px;
+      border-radius: 12px;
       flex-direction: column;
       flex-shrink: 0;
       overflow: hidden;
@@ -431,14 +463,11 @@
       flex-shrink: 0;
     }
 
-    .drawer-tabs {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
+    .drawer-tabs { display: flex; gap: 4px; align-items: center; }
 
     .tab-btn {
       box-shadow: none;
+      background: transparent;
       padding: 4px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -447,7 +476,7 @@
 
     .tab-btn.active {
       color: var(--text);
-      background: var(--surface-hover);
+      background: rgba(255, 255, 255, 0.08);
       box-shadow: 0 0 0 1px var(--ring-strong);
     }
 
@@ -473,7 +502,7 @@
       display: flex;
       gap: 10px;
       padding: 2px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
 
     .log-time { color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
@@ -490,7 +519,9 @@
 
     footer {
       padding: 10px 14px;
-      background: var(--surface);
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
       box-shadow: 0 -1px 0 var(--ring-strong);
       display: flex;
       gap: 8px;
@@ -502,7 +533,7 @@
     #prompt {
       flex: 1;
       height: 36px;
-      background: var(--bg);
+      background: rgba(8, 11, 18, 0.55);
       border: 0;
       box-shadow: 0 0 0 1px var(--ring-strong);
       border-radius: 8px;
@@ -519,19 +550,21 @@
     #status {
       font-size: 12px;
       color: var(--muted);
-      min-width: 72px;
+      min-width: 78px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
     dialog {
-      background: var(--bg);
+      background: rgba(14, 18, 28, 0.84);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
       color: var(--text);
       border: 0;
-      box-shadow: var(--shadow-md);
-      border-radius: 10px;
+      box-shadow: var(--glass-shadow-md);
+      border-radius: 14px;
       padding: 20px;
-      width: 440px;
+      width: 460px;
       max-width: 92vw;
       max-height: 88vh;
       overflow-y: auto;
@@ -550,7 +583,7 @@
       dialog[open] { opacity: 0; transform: translateY(6px) scale(0.97); }
     }
 
-    dialog::backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); }
     dialog h3 { margin: 0 0 14px 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
     .setting-group { padding: 10px 0; box-shadow: 0 -1px 0 var(--ring); }
     .setting-group:first-of-type { box-shadow: none; padding-top: 0; }
@@ -563,7 +596,7 @@
     dialog select {
       width: 100%;
       padding: 8px 10px;
-      background: var(--surface);
+      background: rgba(8, 11, 18, 0.65);
       color: var(--text);
       border: 0;
       box-shadow: 0 0 0 1px var(--ring-strong);
@@ -574,6 +607,7 @@
       transition: box-shadow 150ms ease;
     }
 
+    dialog select option { background: #101520; color: #f1f5f9; }
     dialog input:focus, dialog select:focus { box-shadow: 0 0 0 1px var(--accent); }
     .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 13px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 14px; box-shadow: 0 -1px 0 var(--ring); }
@@ -585,9 +619,11 @@
       transform: translate(-50%, 10px);
       opacity: 0;
       pointer-events: none;
-      background: var(--surface);
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       color: var(--text);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--glass-shadow-md);
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 12.5px;
@@ -598,7 +634,7 @@
     #toast.show { opacity: 1; transform: translate(-50%, 0); }
     #toast.error {
       color: var(--danger);
-      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.45), 0 12px 32px rgba(0, 0, 0, 0.5);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -610,6 +646,9 @@
   </style>
 </head>
 <body>
+  <div id="bg-layer"></div>
+  <div id="bg-dim"></div>
+
   <header>
     <div class="brand">
       <span>Personal Wingman</span>
@@ -635,7 +674,7 @@
 
   <div id="body-shell">
     <main id="workspace">
-      <section class="stage" id="stage-pane">
+      <section class="stage glass" id="stage-pane">
         <div class="stage-header">
           <span id="bp-title">待命中</span>
           <button id="btn-download" style="padding:4px 10px;font-size:12px;">下載 SVG</button>
@@ -668,14 +707,14 @@
           <div class="err-raw" id="err-raw"></div>
         </div>
 
-        <div class="card" id="card-reply" style="flex: 1 1 0;">
+        <div class="card glass" id="card-reply" style="flex: 1 1 0;">
           <div class="card-header"><h3 id="h-reply">AI 回覆</h3></div>
           <div id="speech-text" style="font-size:13px;line-height:1.6;">等待指令</div>
         </div>
 
         <div class="splitter-y" id="split-r1" title="拖曳調整高度（雙擊重設）"></div>
 
-        <div class="card" id="card-specs" style="flex: 1 1 0;">
+        <div class="card glass" id="card-specs" style="flex: 1 1 0;">
           <div class="card-header">
             <h3 id="h-specs">規格參數</h3>
             <button id="btn-inspect-specs" class="mini-link">檢查</button>
@@ -685,7 +724,7 @@
 
         <div class="splitter-y" id="split-r2" title="拖曳調整高度（雙擊重設）"></div>
 
-        <div class="card" id="card-steps" style="flex: 1 1 0;">
+        <div class="card glass" id="card-steps" style="flex: 1 1 0;">
           <div class="card-header"><h3 id="h-steps">操作步驟</h3></div>
           <ol id="steps-list" class="steps"></ol>
         </div>
@@ -694,7 +733,7 @@
 
     <div class="splitter-y" id="inspector-splitter" title="拖曳調整檢查面板高度"></div>
 
-    <section id="inspector-drawer" aria-label="Inspector">
+    <section id="inspector-drawer" class="glass" aria-label="Inspector">
       <div class="drawer-bar">
         <div class="drawer-tabs">
           <button class="tab-btn active" data-tab="console" id="tab-console">終端日誌</button>
@@ -715,7 +754,7 @@
   </div>
 
   <footer>
-    <button id="btn-mic" class="icon-btn" aria-label="語音輸入" title="語音輸入">
+    <button id="btn-mic" class="icon-btn" aria-label="語音輸入" title="點擊開始錄音，再點一次辨識並傳送">
       <svg id="mic-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
         <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -741,9 +780,28 @@
     </div>
 
     <div class="setting-group">
+      <label id="s-bg-label" for="input-bg-preset">背景風格與自訂圖片</label>
+      <select id="input-bg-preset">
+        <option value="aurora">極光深藍（預設）</option>
+        <option value="violet">午夜紫霧</option>
+        <option value="obsidian">暖霧炭黑</option>
+        <option value="pure">極簡純黑</option>
+      </select>
+      <div class="inline-row" style="margin-top:8px;">
+        <button id="btn-upload-bg" type="button" style="flex:1;">選擇本機圖片當背景</button>
+        <button id="btn-reset-bg" type="button">清除圖片</button>
+        <input id="input-bg-file" type="file" accept="image/*" style="display:none;" />
+      </div>
+      <div class="toggle-row">
+        <span id="s-dim-label" style="font-size:12px;color:var(--muted);">背景遮罩暗度</span>
+        <input id="input-bg-dim" type="range" min="0" max="80" value="32" style="width:160px;" />
+      </div>
+    </div>
+
+    <div class="setting-group">
       <label id="s-provider-label" for="input-provider">API 來源</label>
       <select id="input-provider">
-        <option value="nvidia">NVIDIA NIM（免費模型）</option>
+        <option value="nvidia">NVIDIA NIM（免費對話模型）</option>
         <option value="openrouter">OpenRouter</option>
         <option value="custom">自訂 OpenAI 相容端點</option>
       </select>
@@ -756,10 +814,11 @@
       <label id="s-key-label" for="input-key">API Key（留空則為展示模式）</label>
       <input id="input-key" type="password" placeholder="nvapi-... 或 sk-or-v1-..." />
 
-      <label id="s-model-label" for="input-model">選擇模型</label>
+      <label id="s-model-label" for="input-model">選擇對話模型（已自動過濾 embed 等非對話模型）</label>
       <div class="inline-row">
         <select id="input-model"></select>
         <button id="btn-fetch-models" type="button" style="white-space:nowrap;">抓取清單</button>
+        <button id="btn-test-model" type="button" class="primary" style="white-space:nowrap;">測試</button>
       </div>
 
       <label id="s-custom-model-label" for="input-custom-model">自訂模型 ID（可選，填寫時優先使用）</label>
@@ -793,6 +852,13 @@
     const MIC_ICON = `<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line>`;
     const STOP_ICON = `<rect x="6" y="6" width="12" height="12" rx="2"></rect>`;
 
+    const BG_PRESETS = {
+      aurora: "radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.24), transparent 46%), radial-gradient(circle at 82% 76%, rgba(99, 102, 241, 0.24), transparent 50%), radial-gradient(circle at 52% 48%, rgba(15, 23, 42, 0.92), #070a11 100%)",
+      violet: "radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.26), transparent 48%), radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.2), transparent 45%), #090812",
+      obsidian: "radial-gradient(circle at 30% 25%, rgba(245, 158, 11, 0.14), transparent 45%), radial-gradient(circle at 75% 75%, rgba(148, 163, 184, 0.14), transparent 50%), #0c0d10",
+      pure: "#090b0f",
+    };
+
     const I18N = {
       "zh-TW": {
         demo: "展示模式",
@@ -813,8 +879,8 @@
         copied: "已複製到剪貼簿",
         clear: "清除",
         close: "收合",
-        micTitle: "語音輸入",
-        micStopTitle: "停止錄音",
+        micTitle: "點一下開始錄音，再點一下辨識傳送",
+        micStopTitle: "停止錄音並辨識",
         placeholder: "輸入指令，例如：畫一個笑臉",
         send: "傳送",
         sending: "傳送中...",
@@ -823,22 +889,31 @@
         thinking: "生成中...",
         doneLive: "完成",
         doneDemo: "展示完成",
-        listening: "聆聽中...",
-        noSpeech: "未偵測到聲音",
+        recording: "錄音中...",
+        transcribing: "辨識語音...",
         saved: "設定已儲存",
         fetching: "抓取中...",
         fetchBtn: "抓取清單",
-        fetchedCount: "已載入即時模型數：",
+        testBtn: "測試",
+        testing: "測試中...",
+        testOk: "模型測試成功！可以使用",
+        fetchedCount: "已載入可用對話模型數：",
+        bgUploaded: "自訂背景已套用",
+        bgCleared: "已還原預設背景",
         errClose: "關閉",
         errOpenSettings: "開啟設定修正",
         errShowRaw: "檢視原始訊息",
         errHideRaw: "隱藏原始訊息",
         sTitle: "設定",
         sLang: "介面與 AI 語言",
+        sBg: "背景風格與自訂圖片",
+        sUploadBg: "選擇本機圖片當背景",
+        sResetBg: "清除圖片",
+        sDim: "背景遮罩暗度",
         sProvider: "API 來源",
         sUrl: "自訂 Base URL",
         sKey: "API Key（留空則為展示模式）",
-        sModel: "選擇模型",
+        sModel: "選擇對話模型（已自動過濾 embed 等非對話模型）",
         sCustomModel: "自訂模型 ID（可選，填寫時優先使用）",
         sMic: "麥克風裝置",
         sMicDefault: "系統預設麥克風",
@@ -866,8 +941,8 @@
         copied: "Copied to clipboard",
         clear: "Clear",
         close: "Hide",
-        micTitle: "Voice Input",
-        micStopTitle: "Stop Recording",
+        micTitle: "Click to record, click again to transcribe & send",
+        micStopTitle: "Stop recording & transcribe",
         placeholder: "Type a command, e.g. Draw a smiley face",
         send: "Send",
         sending: "Sending...",
@@ -876,22 +951,31 @@
         thinking: "Generating...",
         doneLive: "Done",
         doneDemo: "Demo Done",
-        listening: "Listening...",
-        noSpeech: "No speech detected",
+        recording: "Recording...",
+        transcribing: "Transcribing...",
         saved: "Settings saved",
         fetching: "Loading...",
-        fetchBtn: "Fetch Live",
-        fetchedCount: "Live models loaded: ",
+        fetchBtn: "Fetch",
+        testBtn: "Test",
+        testing: "Testing...",
+        testOk: "Model connected successfully!",
+        fetchedCount: "Chat models loaded: ",
+        bgUploaded: "Custom background applied",
+        bgCleared: "Background reset to preset",
         errClose: "Dismiss",
         errOpenSettings: "Open Settings",
         errShowRaw: "Show Raw Details",
         errHideRaw: "Hide Raw Details",
         sTitle: "Settings",
         sLang: "Interface & AI Language",
+        sBg: "Background Theme & Custom Image",
+        sUploadBg: "Choose Local Image",
+        sResetBg: "Clear Image",
+        sDim: "Background Dim",
         sProvider: "API Provider",
         sUrl: "Custom Base URL",
         sKey: "API Key (blank = Demo Mode)",
-        sModel: "Model",
+        sModel: "Chat Model (non-chat embed/rerank auto-filtered)",
         sCustomModel: "Custom Model ID (optional, overrides dropdown)",
         sMic: "Microphone Device",
         sMicDefault: "System Default Microphone",
@@ -908,46 +992,46 @@
       const raw = String(rawMessage || "");
       const table = {
         "410": isEn
-          ? { title: "HTTP 410 — Model Deprecated / Removed", desc: "The selected model is no longer hosted or has been renamed on the API server.", fix: "Fix: Open Settings, click 'Fetch Live' to load active models, and pick a new one." }
-          : { title: "報錯 410：此模型已下架或改名", desc: "NVIDIA NIM / 雲端平台已停止提供這個模型 ID，所以伺服器拒絕請求。", fix: "解決方式：點下方「開啟設定修正」→ 按「抓取清單」載入目前線上可用模型，換一個模型儲存。" },
+          ? { title: "HTTP 410 — Model Deprecated", desc: "This model was removed or renamed on the server.", fix: "Open Settings → click 'Fetch' → pick a chat model → click 'Test'." }
+          : { title: "報錯 410：此模型已下架或改名", desc: "雲端已停止提供這個模型 ID。", fix: "解決方式：點下方「開啟設定修正」→ 按「抓取清單」→ 選一個模型後按「測試」確認可用。" },
         "401": isEn
-          ? { title: "HTTP 401 — Invalid API Key", desc: "Your API key was rejected (wrong key, missing prefix, or expired).", fix: "Fix: Open Settings and re-paste a valid nvapi-... or sk-or-... key." }
-          : { title: "報錯 401：API 金鑰無效或過期", desc: "伺服器驗證失敗，通常是金鑰貼錯、多出空格或金鑰已失效。", fix: "解決方式：打開設定重新貼上正確的 nvapi-... 金鑰（或清空以使用展示模式）。" },
-        "403": isEn
-          ? { title: "HTTP 403 — Access Denied", desc: "Your account does not have permission to call this model.", fix: "Fix: Switch to a free-tier model in Settings." }
-          : { title: "報錯 403：沒有此模型的存取權限", desc: "目前的帳號權限或地區無法呼叫這個模型。", fix: "解決方式：到設定更換其他免費模型再試。" },
+          ? { title: "HTTP 401 — Invalid API Key", desc: "Your API key was rejected or expired.", fix: "Open Settings and paste a valid nvapi-... key." }
+          : { title: "報錯 401：API 金鑰無效或過期", desc: "伺服器驗證失敗，請確認金鑰沒有多餘空格。", fix: "解決方式：打開設定重新貼上正確的 nvapi-... 金鑰。" },
         "404": isEn
-          ? { title: "HTTP 404 — Model or Endpoint Not Found", desc: "The model ID or custom Base URL does not exist.", fix: "Fix: Open Settings, verify the API provider/URL, and click 'Fetch Live'." }
-          : { title: "報錯 404：找不到模型或網址錯誤", desc: "指定的模型名稱不存在，或自訂 API 網址填錯。", fix: "解決方式：打開設定確認 API 來源，並按「抓取清單」重新選擇模型。" },
+          ? { title: "HTTP 404 — Non-Chat or Unknown Model", desc: "The selected model does not support chat (e.g. embed/rerank models) or does not exist.", fix: "Open Settings → pick 'meta/llama-3.3-70b-instruct' or click 'Fetch' and 'Test'." }
+          : { title: "報錯 404：選到非對話模型或找不到模型", desc: "例如含有 embed / rerank 字樣的模型不能用來對話畫圖。", fix: "解決方式：打開設定 → 改選 Llama 3.3 70B / Qwen 2.5 72B（或按「抓取清單」+「測試」確認成功）。" },
         "429": isEn
-          ? { title: "HTTP 429 — Rate Limit Reached", desc: "Too many requests sent in a short time (free tier is ~40 req/min).", fix: "Fix: Wait 15-30 seconds and try again, or switch to another model." }
-          : { title: "報錯 429：請求次數超過上限", desc: "短時間內呼叫太多次（免費方案通常限制每分鐘約 40 次）。", fix: "解決方式：稍等 15–30 秒再試，或切換其他模型。" },
+          ? { title: "HTTP 429 — Rate Limit", desc: "Too many requests in a short time.", fix: "Wait 15-30 seconds and try again." }
+          : { title: "報錯 429：請求次數達上限", desc: "免費方案短時間內呼叫太多次。", fix: "解決方式：等 15–30 秒再試，或換一個模型。" },
         "400": isEn
-          ? { title: "HTTP 400 — Unsupported Request", desc: "This model rejected the input (e.g., sending a camera photo to a text-only model).", fix: "Fix: Turn off Camera in Settings, or switch to a Vision model." }
-          : { title: "報錯 400：模型不支援此輸入格式", desc: "常見原因是開啟了攝影機，但選到的模型不支援看圖片。", fix: "解決方式：在設定關閉「桌面攝影機」，或改選標註 Vision / Multimodal 的模型。" },
+          ? { title: "HTTP 400 — Unsupported Input", desc: "This model does not accept the current input (e.g. image sent to a text-only model).", fix: "Turn off Camera in Settings or choose a Vision model." }
+          : { title: "報錯 400：模型不支援此輸入", desc: "常見原因是開啟了攝影機，但選到的模型不支援看圖。", fix: "解決方式：關閉設定裡的攝影機，或改選 Vision 模型。" },
+        "STT": isEn
+          ? { title: "Voice Recognition Failed", desc: raw || "Could not understand the recorded speech.", fix: "Speak clearly close to the mic, click to start and click again when done." }
+          : { title: "語音辨識未成功", desc: "沒有聽清楚剛剛的錄音或網路連線失敗。", fix: "解決方式：按一下麥克風開始講話，講完再按一下停止；並到設定確認已選對麥克風裝置。" },
         "INVALID_JSON": isEn
-          ? { title: "Format Error — Non-Blueprint Reply", desc: "The model answered in plain prose instead of structured blueprint JSON.", fix: "Fix: Try again, or switch to Llama 3.3 70B / Qwen 72B / DeepSeek." }
-          : { title: "格式報錯：模型未照藍圖格式回覆", desc: "該模型回傳了一般文字，沒有輸出標準藍圖 JSON。", fix: "解決方式：再傳送一次，或在設定改選 Llama 3.3 70B / Qwen 72B。" },
+          ? { title: "Format Error — Non-Blueprint Reply", desc: "The model answered in plain text instead of blueprint JSON.", fix: "Retry or switch to Llama 3.3 70B / Qwen 2.5 72B." }
+          : { title: "格式報錯：模型未照藍圖格式回覆", desc: "模型回傳一般文字而非藍圖 JSON。", fix: "解決方式：重試一次，或改選 Llama 3.3 70B / Qwen 2.5 72B。" },
       };
 
       if (table[c]) return table[c];
       if (/^5\d\d$/.test(c)) {
         return isEn
-          ? { title: `HTTP ${c} — Cloud Server Busy`, desc: "The remote AI provider encountered a temporary server error or timeout.", fix: "Fix: Wait a moment and retry, or switch to another model." }
-          : { title: `報錯 ${c}：雲端伺服器暫時異常`, desc: "遠端模型伺服器忙碌或連線逾時。", fix: "解決方式：稍等幾秒再試，或到設定切換其他模型。" };
+          ? { title: `HTTP ${c} — Cloud Server Busy`, desc: "Temporary upstream server error.", fix: "Retry in a few seconds or switch model." }
+          : { title: `報錯 ${c}：雲端伺服器暫時忙碌`, desc: "遠端模型伺服器暫時異常或逾時。", fix: "解決方式：稍等幾秒再試，或換一個模型。" };
       }
       return isEn
-        ? { title: `Error ${c || ""}`.trim(), desc: raw || "Unexpected error occurred.", fix: "Fix: Open Settings or Inspector to check details." }
-        : { title: `系統報錯 ${c || ""}`.trim(), desc: raw || "發生未預期的錯誤。", fix: "解決方式：點開「檢視原始訊息」或開啟設定檢查金鑰與模型。" };
+        ? { title: `Error ${c || ""}`.trim(), desc: raw || "Unexpected error.", fix: "Open Settings or Inspector to inspect details." }
+        : { title: `系統報錯 ${c || ""}`.trim(), desc: raw || "發生未預期的錯誤。", fix: "解決方式：點開「檢視原始訊息」或開啟設定檢查模型與金鑰。" };
     }
 
     const API_BASE = location.protocol === "file:" ? "http://localhost:8765" : "";
     let curatedModels = {
       nvidia: [
-        { id: "meta/llama-3.3-70b-instruct", name: "Llama 3.3 70B Instruct (Free · Stable)" },
-        { id: "qwen/qwen2.5-72b-instruct", name: "Qwen 2.5 72B Instruct (Free · Stable)" },
-        { id: "deepseek-ai/deepseek-r1", name: "DeepSeek R1 (Free · Reasoning)" },
-        { id: "meta/llama-3.2-90b-vision-instruct", name: "Llama 3.2 90B Vision (Free · Vision)" },
+        { id: "meta/llama-3.3-70b-instruct", name: "Llama 3.3 70B Instruct (Free · 推薦)" },
+        { id: "qwen/qwen2.5-72b-instruct", name: "Qwen 2.5 72B Instruct (Free · 推薦)" },
+        { id: "deepseek-ai/deepseek-r1", name: "DeepSeek R1 (Free · 推理)" },
+        { id: "meta/llama-3.2-90b-vision-instruct", name: "Llama 3.2 90B Vision (Free · 看圖)" },
       ],
       openrouter: [
         { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" },
@@ -961,8 +1045,14 @@
     let envKeys = { nvidia: false, openrouter: false };
     let isSending = false;
     let micActive = false;
-    let rec = null;
     let toastTimer = null;
+
+    // WebAudio WAV recorder state (works natively in Windows Edge WebView2)
+    let recStream = null;
+    let recAudioCtx = null;
+    let recProcessor = null;
+    let recChunks = [];
+    let recSampleRate = 16000;
 
     const consoleLogs = [];
     const problemLogs = [];
@@ -970,9 +1060,20 @@
 
     const $ = (id) => document.getElementById(id);
 
-    function nowStr() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 8);
+    function nowStr() { return new Date().toTimeString().slice(0, 8); }
+    function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function applyBackground() {
+      const customImg = localStorage.getItem("pw_bg_image") || "";
+      const preset = localStorage.getItem("pw_bg_preset") || "aurora";
+      const dim = Number(localStorage.getItem("pw_bg_dim") ?? "32");
+      const layer = $("bg-layer");
+      if (customImg) {
+        layer.style.background = `url("${customImg}") center / cover no-repeat`;
+      } else {
+        layer.style.background = BG_PRESETS[preset] || BG_PRESETS.aurora;
+      }
+      $("bg-dim").style.background = `rgba(6, 9, 15, ${(dim / 100).toFixed(2)})`;
     }
 
     function addLog(level, msg) {
@@ -1001,10 +1102,6 @@
       }
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
     function setInspectorOpen(open, tab = null) {
       if (tab) activeTab = tab;
       $("inspector-drawer").classList.toggle("open", open);
@@ -1030,10 +1127,7 @@
         ? problemLogs.map(p => `[${p.time}] ${p.title} - ${p.raw}`).join("\n")
         : consoleLogs.map(l => `[${l.time}] ${l.msg}`).join("\n");
       if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(t("copied"));
-      } catch {}
+      try { await navigator.clipboard.writeText(text); showToast(t("copied")); } catch {}
     };
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
@@ -1084,7 +1178,12 @@
     function getProvider() { return localStorage.getItem("pw_provider") || "nvidia"; }
     function getCustomUrl() { return localStorage.getItem("pw_custom_url") || ""; }
     function getApiKey() { return localStorage.getItem("pw_api_key") || localStorage.getItem("jarvis_api_key") || ""; }
-    function getModel() { return localStorage.getItem("pw_model") || "meta/llama-3.3-70b-instruct"; }
+    function getModel() {
+      const saved = localStorage.getItem("pw_model") || "meta/llama-3.3-70b-instruct";
+      // Auto-heal if user previously saved a non-chat embed/rerank model
+      if (/embed|rerank|guard/i.test(saved)) return "meta/llama-3.3-70b-instruct";
+      return saved;
+    }
     function getCustomModel() { return localStorage.getItem("pw_custom_model") || ""; }
     function getActiveModel() { return getCustomModel() || getModel(); }
     function getTts() { return localStorage.getItem("pw_tts") !== "false"; }
@@ -1143,11 +1242,16 @@
       $("btn-send").textContent = isSending ? t("sending") : t("send");
       $("s-title").textContent = t("sTitle");
       $("s-lang-label").textContent = t("sLang");
+      $("s-bg-label").textContent = t("sBg");
+      $("btn-upload-bg").textContent = t("sUploadBg");
+      $("btn-reset-bg").textContent = t("sResetBg");
+      $("s-dim-label").textContent = t("sDim");
       $("s-provider-label").textContent = t("sProvider");
       $("s-url-label").textContent = t("sUrl");
       $("s-key-label").textContent = t("sKey");
       $("s-model-label").textContent = t("sModel");
       $("btn-fetch-models").textContent = t("fetchBtn");
+      $("btn-test-model").textContent = t("testBtn");
       $("s-custom-model-label").textContent = t("sCustomModel");
       $("s-mic-label").textContent = t("sMic");
       $("s-tts-label").textContent = t("sTts");
@@ -1155,7 +1259,6 @@
       $("btn-cancel-settings").textContent = t("cancel");
       $("btn-save-settings").textContent = t("save");
       if (!currentSvg) $("bp-title").textContent = t("standby");
-      if (rec) rec.lang = lang === "en" ? "en-US" : "zh-TW";
       refreshBadge();
     }
 
@@ -1173,7 +1276,50 @@
       badge.classList.toggle("live", active);
     }
 
-    // Strict bounded panel resizers: no panel can ever vanish under the chat bar
+    // Background image upload (compressed to fit localStorage cleanly)
+    $("btn-upload-bg").onclick = () => $("input-bg-file").click();
+    $("input-bg-file").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1920;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = $("capture-canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          try {
+            localStorage.setItem("pw_bg_image", dataUrl);
+            applyBackground();
+            showToast(t("bgUploaded"));
+          } catch {
+            showToast("圖片太大，請選小一點的圖片", true);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    };
+    $("btn-reset-bg").onclick = () => {
+      localStorage.removeItem("pw_bg_image");
+      applyBackground();
+      showToast(t("bgCleared"));
+    };
+    $("input-bg-preset").onchange = () => {
+      localStorage.setItem("pw_bg_preset", $("input-bg-preset").value);
+      localStorage.removeItem("pw_bg_image");
+      applyBackground();
+    };
+    $("input-bg-dim").oninput = () => {
+      localStorage.setItem("pw_bg_dim", $("input-bg-dim").value);
+      applyBackground();
+    };
+
     function initResizers() {
       const side = $("side-pane");
       const cardReply = $("card-reply");
@@ -1210,7 +1356,6 @@
         localStorage.removeItem("pw_layout_side_w");
       });
 
-      // Pairwise vertical splitter: adjusts ONLY topCard and bottomCard within their combined height
       function bindPairVertical(splitter, topCard, bottomCard) {
         splitter.addEventListener("pointerdown", (e) => {
           e.preventDefault();
@@ -1252,7 +1397,6 @@
       bindPairVertical($("split-r1"), cardReply, cardSpecs);
       bindPairVertical($("split-r2"), cardSpecs, cardSteps);
 
-      // Inspector drawer top splitter (clamped between 110px and 55% of shell height)
       const inspSplit = $("inspector-splitter");
       inspSplit.addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -1308,10 +1452,7 @@
 
     async function setCamera(enabled) {
       if (!enabled) {
-        if (camStream) {
-          camStream.getTracks().forEach(tr => tr.stop());
-          camStream = null;
-        }
+        if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; }
         $("cam-box").style.display = "none";
         return;
       }
@@ -1337,7 +1478,7 @@
       const btn = $("btn-fetch-models");
       btn.disabled = true;
       btn.textContent = t("fetching");
-      addLog("info", `Fetching live models from ${$("input-provider").value}...`);
+      addLog("info", `Fetching chat models from ${$("input-provider").value}...`);
       try {
         const res = await fetch(`${API_BASE}/api/models`, {
           method: "POST",
@@ -1352,7 +1493,7 @@
         if (!res.ok || data.error) throw new Error(data.error || "Failed");
         populateModelSelect($("input-provider").value, data.models);
         showToast(`${t("fetchedCount")}${data.models.length}`);
-        addLog("ok", `Loaded ${data.models.length} models`);
+        addLog("ok", `Loaded ${data.models.length} chat models (non-chat filtered)`);
       } catch (err) {
         showToast(err.message, true);
         addLog("err", `Fetch models failed: ${err.message}`);
@@ -1362,9 +1503,44 @@
       }
     };
 
+    $("btn-test-model").onclick = async () => {
+      const btn = $("btn-test-model");
+      const modelId = $("input-custom-model").value.trim() || $("input-model").value;
+      btn.disabled = true;
+      btn.textContent = t("testing");
+      try {
+        const res = await fetch(`${API_BASE}/api/test`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: $("input-provider").value,
+            api_key: $("input-key").value.trim(),
+            custom_url: $("input-custom-url").value.trim(),
+            model: modelId,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          const info = explainError(data.error_code || res.status, data.error_detail || data.error);
+          showToast(info.title, true);
+          addLog("err", `Model test failed (${modelId}): ${info.title}`);
+        } else {
+          showToast(`${t("testOk")} (${modelId.split("/").pop()})`);
+          addLog("ok", `Model test OK (${modelId}): ${data.reply}`);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("testBtn");
+      }
+    };
+
     $("btn-settings").onclick = async () => {
       const prov = getProvider();
       $("input-lang").value = getLang();
+      $("input-bg-preset").value = localStorage.getItem("pw_bg_preset") || "aurora";
+      $("input-bg-dim").value = localStorage.getItem("pw_bg_dim") ?? "32";
       $("input-provider").value = prov;
       $("custom-url-wrap").style.display = prov === "custom" ? "block" : "none";
       $("input-custom-url").value = getCustomUrl();
@@ -1494,68 +1670,120 @@
       a.click();
     };
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      rec = new SpeechRecognition();
-      rec.interimResults = true;
-      rec.continuous = false;
-      let finalTranscript = "";
+    // Native WebAudio PCM -> 16kHz Mono WAV -> /api/stt (works reliably inside WebView2)
+    function encodeWav16k(chunks, inputRate) {
+      let totalLen = 0;
+      for (const c of chunks) totalLen += c.length;
+      const merged = new Float32Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) { merged.set(c, offset); offset += c.length; }
 
-      rec.onstart = () => {
-        setMicVisual(true);
-        finalTranscript = "";
-        $("status").textContent = t("listening");
-        addLog("info", "Microphone listening...");
-      };
-      rec.onresult = (e) => {
-        let interim = "";
-        finalTranscript = "";
-        for (let i = 0; i < e.results.length; i++) {
-          const piece = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalTranscript += piece;
-          else interim += piece;
-        }
-        $("prompt").value = finalTranscript || interim;
-      };
-      rec.onend = () => {
-        setMicVisual(false);
-        const text = (finalTranscript || $("prompt").value).trim();
-        if (text) ask(text);
-        else $("status").textContent = t("noSpeech");
-      };
-      rec.onerror = (e) => {
-        setMicVisual(false);
-        if (e.error === "aborted") return;
-        showErrorCard("MIC", `SpeechRecognition error: ${e.error}`);
-        $("status").textContent = e.error;
-      };
+      const targetRate = 16000;
+      const ratio = inputRate / targetRate;
+      const outLen = Math.max(1, Math.floor(merged.length / ratio));
+      const samples = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const s = Math.max(-1, Math.min(1, merged[Math.floor(i * ratio)]));
+        samples[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
 
-      $("btn-mic").onclick = async () => {
-        if (micActive) {
-          try { rec.stop(); } catch {}
-          return;
-        }
-        setMicVisual(true);
-        try {
-          const micId = getMicId();
-          const audioConstraint = micId && micId !== "default" ? { deviceId: { exact: micId } } : true;
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
-          stream.getTracks().forEach(tr => tr.stop());
-          rec.lang = getLang() === "en" ? "en-US" : "zh-TW";
-          rec.start();
-        } catch (err) {
-          setMicVisual(false);
-          if (String(err.message || "").includes("already started")) {
-            try { rec.stop(); } catch {}
-            return;
-          }
-          showErrorCard("MIC", err.message);
-        }
-      };
-    } else {
-      $("btn-mic").disabled = true;
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buf);
+      const writeStr = (pos, str) => { for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      let p = 44;
+      for (let i = 0; i < samples.length; i++, p += 2) view.setInt16(p, samples[i], true);
+      return new Uint8Array(buf);
     }
 
+    function bytesToBase64(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function startRecording() {
+      const micId = getMicId();
+      const audioConstraint = micId && micId !== "default" ? { deviceId: { exact: micId } } : true;
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+      recAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      recSampleRate = recAudioCtx.sampleRate;
+      const source = recAudioCtx.createMediaStreamSource(recStream);
+      recProcessor = recAudioCtx.createScriptProcessor(4096, 1, 1);
+      recChunks = [];
+      recProcessor.onaudioprocess = (ev) => {
+        recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      };
+      source.connect(recProcessor);
+      recProcessor.connect(recAudioCtx.destination);
+      setMicVisual(true);
+      $("status").textContent = t("recording");
+      addLog("info", "Recording started (click mic again to stop & transcribe)");
+    }
+
+    async function stopAndTranscribe() {
+      setMicVisual(false);
+      if (recProcessor) { recProcessor.disconnect(); recProcessor = null; }
+      if (recStream) { recStream.getTracks().forEach(tr => tr.stop()); recStream = null; }
+      if (recAudioCtx) { try { await recAudioCtx.close(); } catch {} recAudioCtx = null; }
+
+      if (!recChunks.length) {
+        $("status").textContent = t("connected");
+        return;
+      }
+      $("status").textContent = t("transcribing");
+      try {
+        const wavBytes = encodeWav16k(recChunks, recSampleRate);
+        recChunks = [];
+        const res = await fetch(`${API_BASE}/api/stt`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wav_base64: bytesToBase64(wavBytes), lang: getLang() }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error || !data.text) {
+          showErrorCard("STT", data.error || "Empty transcription");
+          $("status").textContent = t("offline");
+          return;
+        }
+        $("prompt").value = data.text;
+        addLog("ok", `STT: "${data.text}"`);
+        ask(data.text);
+      } catch (err) {
+        showErrorCard("STT", err.message);
+        $("status").textContent = t("offline");
+      }
+    }
+
+    $("btn-mic").onclick = async () => {
+      if (micActive) {
+        await stopAndTranscribe();
+        return;
+      }
+      try {
+        await startRecording();
+      } catch (err) {
+        setMicVisual(false);
+        showErrorCard("STT", err.message);
+      }
+    };
+
+    applyBackground();
     initResizers();
     applyLanguage();
     checkServer();
